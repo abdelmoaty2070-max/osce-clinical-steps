@@ -1,17 +1,17 @@
 /**
  * OSCE Clinical Steps - Comprehensive Bilingual Medical Cases Database
- * Compatible with legacy JSON format (steps -> patientSay, systemAsk, options)
- * Plus full OSCE Checklist, Vitals, Station Instructions, and Bilingual Terms
+ * Full coverage across all 6 core medical internship specialties:
+ * Cardiology, Pulmonology, General Surgery, Neurology, Pediatrics, OB/GYN
  */
 
 window.OSCE_SPECIALTIES = [
-  { id: 'all', nameAr: 'جميع التخصصات', nameEn: 'All Specialties', icon: '🩺', color: '#0284c7' },
-  { id: 'cardio', nameAr: 'أمراض القلب', nameEn: 'Cardiology', icon: '❤️', color: '#e11d48' },
-  { id: 'resp', nameAr: 'الجهاز التنفسي', nameEn: 'Pulmonology', icon: '🫁', color: '#0ea5e9' },
-  { id: 'surg', nameAr: 'الجراحة العامة', nameEn: 'General Surgery', icon: '🔪', color: '#d97706' },
-  { id: 'neuro', nameAr: 'المخ والأعصاب', nameEn: 'Neurology', icon: '🧠', color: '#7c3aed' },
-  { id: 'peds', nameAr: 'طب الأطفال', nameEn: 'Pediatrics', icon: '👶', color: '#10b981' },
-  { id: 'obgyn', nameAr: 'النساء والتوليد', nameEn: 'OB/GYN', icon: '🤰', color: '#db2777' }
+  { id: 'all', nameAr: 'الكل', nameEn: 'All', icon: '🩺' },
+  { id: 'cardio', nameAr: 'القلب', nameEn: 'Cardiology', icon: '❤️' },
+  { id: 'resp', nameAr: 'الصدرية', nameEn: 'Pulmonology', icon: '🫁' },
+  { id: 'surg', nameAr: 'الجراحة', nameEn: 'Surgery', icon: '🔪' },
+  { id: 'neuro', nameAr: 'الأعصاب', nameEn: 'Neurology', icon: '🧠' },
+  { id: 'peds', nameAr: 'الأطفال', nameEn: 'Pediatrics', icon: '👶' },
+  { id: 'obgyn', nameAr: 'النساء والتوليد', nameEn: 'OB/GYN', icon: '🤰' }
 ];
 
 window.DEFAULT_OSCE_CASES = [
@@ -20,175 +20,149 @@ window.DEFAULT_OSCE_CASES = [
     specialty: 'cardio',
     stationNumber: 1,
     stationDurationMinutes: 8,
-    difficulty: 'Intermediate',
-    difficultyAr: 'متوسط',
+    difficultyAr: 'طوارئ القلب',
     titleAr: 'ألم الصدر الحاد (Acute Coronary Syndrome)',
-    titleEn: 'Acute Chest Pain - History & Initial Management',
-    stationType: 'History Taking & Emergency Management',
-    stationTypeAr: 'أخذ التاريخ المرضي والتعامل الطارئ',
-    candidateInstructionsAr: 'رجل يبلغ من العمر 55 عاماً حضر إلى قسم الطوارئ يشكو من ألم شديد في منتصف الصدر منذ 45 دقيقة. المطلوب: أخذ تاريخ مرضي مركز (Focused History) باستخدام نظام SOCRATES، تحديد عوامل الخطورة، وطلب الفحوصات والإجراءات الإسعافية الأولية.',
-    candidateInstructionsEn: 'A 55-year-old male presents to the ED with severe central chest pain for 45 minutes. Take a focused history (SOCRATES), assess risk factors, and initiate emergency workup and management.',
+    titleEn: 'Acute Chest Pain - SOCRATES & ACS Protocol',
+    stationTypeAr: 'تاريخ مرضي وتدبير طارئ',
+    candidateInstructionsAr: 'رجل 55 عاماً في الطوارئ يشكو من ألم عاصر بمنتصف الصدر منذ 45 دقيقة. خذ تاريخاً مرضياً مركزاً (SOCRATES)، حدد عوامل الخطورة، وابدأ خطة الطوارئ.',
     patientProfile: {
-      name: 'أحمد محمود (Ahmed Mahmoud)',
-      age: '55 سنة (55 yrs)',
-      gender: 'ذكر (Male)',
-      occupation: 'محاسب (Accountant)',
-      chiefComplaint: 'Central crushing chest pain for 45 minutes (ألم عاصر في منتصف الصدر منذ 45 دقيقة)'
+      name: 'أحمد محمود',
+      age: '55 سنة',
+      chiefComplaint: 'ألم عاصر بمنتصف الصدر منذ 45 دقيقة'
     },
     vitals: {
-      bp: '155/95 mmHg',
+      bp: '155/95',
       hr: '108 bpm',
       rr: '22 /min',
-      temp: '37.1 °C',
-      spo2: '95% on Room Air'
+      temp: '37.1°C',
+      spo2: '95%'
     },
     redFlags: [
-      'Crushing central chest pain radiating to left arm/jaw (ألم يمتد للذراع الأيسر أو الفك)',
-      'Associated diaphoresis / sweating & nausea (تعرق غزير وغثيان مصاحب للألم)',
-      'Hemodynamic instability or arrhythmia (عدم استقرار العلامات الحيوية)',
-      'Contraindications before giving Nitrates or Thrombolytics (موانع إعطاء النيترات أو مذيبات الجلطة)'
+      'ألم يمتد للذراع الأيسر أو الفك مع تعرق غزير وغثيان (Crushing pain + Diaphoresis)',
+      'تأخير رسم القلب (12-Lead ECG) لأكثر من 10 دقائق من وصول المريض',
+      'إعطاء النيترات (GTN) دون السؤال عن تناول مثبطات PDE-5 (مثل Sildenafil) أو مع هبوط الضغط',
+      'إغفال استبعاد انسلاخ الأورطي (Aortic Dissection) والجلطة الرئوية (PE)'
     ],
-    clinicalPearls: 'تذكر قاعدة SOCRATES لتحليل الألم: Site, Onset, Character, Radiation, Associations, Time course, Exacerbating/Relieving factors, Severity. في حالة اشتباه ACS يجب عمل 12-lead ECG خلال أقل من 10 دقائق من وصول المريض!',
+    clinicalPearls: 'قاعدة ذهبية لطبيب الامتياز: أي ألم صدر حاد يستلزم 12-Lead ECG خلال أقل من 10 دقائق! لا تعطِ أكسجين روتيني في الـ ACS إلا إذا كان التشبع SpO2 أقل من 90-94%.',
     steps: [
       {
-        stageTitleEn: 'Step 1: Introduction & WIPER (التعريف والتهيئة)',
-        patientSay: 'آه يا دكتور... صدري كأن فيه صخرة طاحونة كاتمة على نفسي من نص ساعة ومش قادر آخد نفسي!',
-        systemAsk: 'المريض يتألم بشدة في غرفة الطوارئ. ما هي خطوتك الأولى وفق معايير الـ OSCE القياسية (Introduction & Initial Assessment)؟',
-        clinicalNote: 'WIPER: Wash hands, Introduce yourself, Patient identity confirmation, Explain & obtain consent, Reassure / Check ABCDE stability.',
+        stageTitleEn: '1. Introduction & Stability (التعريف وتقييم الاستقرار)',
+        patientSay: 'آه يا دكتور... صدري كأن فيه صخرة كاتمة على نفسي من نص ساعة ومش قادر آخد نفسي!',
+        systemAsk: 'المريض يتألم في الطوارئ. ما هي خطوتك الأولى وفق معايير الـ OSCE؟',
+        clinicalNote: 'WIPER + Rapid ABCDE stability assessment before detailed questioning.',
         options: [
           {
-            text: 'أطلب منه الهدوء فوراً وأعطيه مسكن مورفين مباشرة دون سؤال',
-            correct: false,
-            feedback: '❌ خطأ إكلينيكي: في محطة الأوسكي يجب أولاً التعريف بنفسك، التأكد من هوية المريض واستقرار ABCDE، وعدم إعطاء أدوية قبل تقييم سريع للعلامات الحيوية والحساسية.'
-          },
-          {
-            text: 'أعقم يدي، أعرف بنفسي، أتأكد من اسم المريض واستقرار مجرى الهواء والعلامات الحيوية (ABCDE)، وأطمئنه لبدء أسئلة سريعة ومركزة',
+            text: 'أعقم يدي، أعرف بنفسي، أتأكد من هوية المريض واستقرار (ABCDE) والعلامات الحيوية، وأطمئنه لبدء أسئلة سريعة ومركزة',
             correct: true,
-            feedback: '✅ ممتاز! بدأت بخطوة التعقيم والتعريف (Introduction & Identity) مع تقييم سريع لاستقرار الحالة (ABCDE assessment) وتهدئة المريض.'
+            feedback: '✅ ممتاز! بدأت بالتعريف وتأمين استقرار المريض (ABCDE) وتهدئته.'
           },
           {
-            text: 'أحوله فوراً لقسم الأشعة المقطعية على الصدر قبل سماع شكواه',
+            text: 'أعطيه مسكن مورفين فوراً قبل أخذ أي بيانات أو علامات حيوية',
             correct: false,
-            feedback: '❌ غير صحيح: نقل مريض يعاني من ألم صدر حاد غير مستقر للأشعة قبل عمل ECG وتقييم أولي يشكل خطراً على حياته.'
+            feedback: '❌ خطأ: يجب أولاً التعريف بالنفس والتأكد من العلامات الحيوية والحساسية قبل إعطاء أي دواء.'
+          },
+          {
+            text: 'أرسله لقسم الأشعة المقطعية قبل سماع شكواه أو عمل رسم قلب',
+            correct: false,
+            feedback: '❌ خطر على المريض: نقل مريض ألم صدر حاد قبل عمل ECG وتقييم أولي غير آمن.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 2: Pain Analysis - SOCRATES (تحليل طبيعة الألم)',
-        patientSay: 'اسمي أحمد يا دكتور... الألم في نص صدري بالظبط، بدأ فجأة وأنا طالع السلم من 45 دقيقة ومش راضي يروح حتى لما قعدت استريحت.',
-        systemAsk: 'بعد معرفة المكان (Site) والبداية (Onset)، ما هي أهم الأسئلة لاستكمال تحليل الألم بنظام SOCRATES؟',
-        clinicalNote: 'Character (Crushing/Heavy), Radiation (Left arm, neck, jaw, back), Associated symptoms (Sweating, nausea, dyspnea), Severity (1-10).',
+        stageTitleEn: '2. Pain Analysis - SOCRATES (تحليل الألم)',
+        patientSay: 'اسمي أحمد يا دكتور... الألم في نص صدري، بدأ فجأة وأنا طالع السلم من 45 دقيقة ومش راضي يروح حتى لما قعدت.',
+        systemAsk: 'ما هي أهم الأسئلة لاستكمال تحليل الألم بنظام SOCRATES؟',
+        clinicalNote: 'Character (Crushing/Heavy), Radiation (Left arm/jaw), Associations (Sweating, nausea, dyspnea), Severity (1-10).',
         options: [
           {
-            text: 'أسأل عن طبيعة الألم (Character)، وهل يسمّع في الكتف الأيسر أو الفك (Radiation)، وهل يصاحبه عرق غزير أو غثيان (Associations)، وشدته من 1 إلى 10',
+            text: 'أسأل عن طبيعة الألم (Character)، وهل يسمّع في الذراع الأيسر أو الفك (Radiation)، وهل يصاحبه تعرق أو غثيان (Associations)، وشدته من 10',
             correct: true,
-            feedback: '✅ إجابة مثالية! استكملت عناصر SOCRATES الأساسية لتفريق الذبحة/الجلطة القلبية (Ischemic Chest Pain) عن الأسباب الأخرى.'
+            feedback: '✅ إجابة مثالية! استكملت عناصر SOCRATES المميزة لآلام الشرايين التاجية.'
           },
           {
-            text: 'أسأله فقط عن نوع الأكل الذي تناوله بالأمس وهل يشرب قهوة',
+            text: 'أسأله فقط عن نوع الأكل الذي تناوله بالأمس',
             correct: false,
-            feedback: '❌ غير كافٍ: التركيز على الطعام فقط يتجاهل علامات الجلطة القلبية الحادة (MI) مثل امتداد الألم للذراع الأيسر والتعرق.'
-          },
-          {
-            text: 'أكتفي بما قاله وأنتقل مباشرة للسؤال عن تاريخ العائلة',
-            correct: false,
-            feedback: '❌ ناقص في الأوسكي: إغفال السؤال عن الـ Radiation و Associated Symptoms يفقدك درجات أساسية في قائمة التقييم.'
+            feedback: '❌ غير كافٍ: إغفال امتداد الألم للذراع الأيسر والتعرق يفقدك تشخيص الجلطة القلبية.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 3: Differential Diagnosis & Red Flags (التشخيص التفريقي)',
-        patientSay: 'فعلاً يا دكتور الألم بيسمّع في دراعي الشمال ورقبتي، وعرقان جداً وحاسس بغثيان، وشدته 9 من 10!',
-        systemAsk: 'ما هي الأسئلة الضرورية لاستبعاد التشخيصات التفريقية الخطيرة الأخرى لألم الصدر الحاد (Life-Threatening Differentials)؟',
-        clinicalNote: 'Always rule out: Aortic Dissection (tearing pain radiating to back), Pulmonary Embolism (pleuritic pain, hemoptysis, DVT), Pneumothorax.',
+        stageTitleEn: '3. Life-Threatening Differentials (التشخيص التفريقي الحرج)',
+        patientSay: 'فعلاً الألم بيسمّع في دراعي الشمال ورقبتي، وعرقان جداً وحاسس بغثيان، وشدته 9 من 10!',
+        systemAsk: 'كيف تستبعد الأسباب القاتلة الأخرى لألم الصدر الحاد؟',
+        clinicalNote: 'Rule out Aortic Dissection (tearing back pain) & Pulmonary Embolism (pleuritic pain, DVT, hemoptysis).',
         options: [
           {
-            text: 'أسأل هل الألم يمزق ويمتد للظهر (Aortic Dissection)، أو يزداد مع الشهيق ومصاحب لكحة دم أو تورم بالساق (Pulmonary Embolism)، وهل توجد حمى',
+            text: 'أسأل هل الألم يمزق ويمتد للظهر (Aortic Dissection)، أو يزداد مع الشهيق ومصاحب لكحة دم أو تورم بالساق (Pulmonary Embolism)',
             correct: true,
-            feedback: '✅ رائع! في الأوسكي، استبعاد الأسباب القاتلة الأخرى لألم الصدر (Aortic Dissection, PE, Pneumothorax, Pericarditis) يميز الطالب المتفوق.'
+            feedback: '✅ رائع! استبعاد انسلاخ الأورطي والجلطة الرئوية يميز الطبيب المتقن في الأوسكي.'
           },
           {
-            text: 'أسأله عن وجود ألم في الركبة أو المفاصل المزمن',
+            text: 'أسأله عن آلام المفاصل المزمنة أو الصداع النصفي',
             correct: false,
-            feedback: '❌ خارج السياق الطارئ: في محطة ألم الصدر الحاد يجب أن تكون الأسئلة موجهة للأسباب القلبية والصدرية الحرجة.'
+            feedback: '❌ خارج السياق الطارئ لمحطة ألم الصدر.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 4: Cardiovascular Risk Factors & AMPLE History (عوامل الخطورة)',
-        patientSay: 'لا يا دكتور مفيش كحة ولا ألم في الظهر، هو كتمة وعصر في نص الصدر ودراعي الشمال.',
-        systemAsk: 'الآن ننتقل للتاريخ المرضي السابق وعوامل الخطورة (Cardiovascular Risk Factors & Drug/Allergy History). ماذا ستسأل؟',
-        clinicalNote: 'Major CAD Risk Factors: Hypertension, Diabetes, Dyslipidemia, Smoking, Family history of premature IHD. Plus Allergies (especially Aspirin) & recent PDE-5 inhibitors (Viagra).',
+        stageTitleEn: '4. Risk Factors & Contraindications (عوامل الخطورة والأدوية)',
+        patientSay: 'لا يا دكتور مفيش كحة ولا ألم في الظهر، هي كتمة وعصر في نص الصدر.',
+        systemAsk: 'ماذا ستسأل في التاريخ المرضي والدوائي قبل إعطاء علاج الطوارئ؟',
+        clinicalNote: 'CAD Risk Factors (HTN, DM, Smoking, Family Hx) + Aspirin Allergy + Recent PDE-5 inhibitors (Sildenafil).',
         options: [
           {
-            text: 'أسأل عن الضغط، السكر، الكوليسترول، التدخين، التاريخ العائلي للقلب، الحساسية الدوائية (خاصة الأسبرين)، وأي أدوية تناولها مؤخراً (مثل Sildenafil)',
+            text: 'أسأل عن الضغط، السكر، التدخين، التاريخ العائلي، حساسية الأسبرين، وأي أدوية تناولها مؤخراً (مثل Sildenafil قبل إعطاء النيترات)',
             correct: true,
-            feedback: '✅ ممتاز جداً! السؤال عن حساسية الأسبرين وتناول مثبطات PDE-5 (التي تمنع إعطاء النيتروجليسرين لتجنب هبوط الضغط الحاد) نقطة ذهبية في الأوسكي.'
+            feedback: '✅ نقطة ذهبية! التأكد من عدم تناول Sildenafil يحمي المريض من هبوط ضغط قاتل مع النيتروجليسرين.'
           },
           {
-            text: 'أسأل فقط عن العمليات الجراحية في الطفولة',
+            text: 'أسأل فقط عن عمليات الطفولة دون السؤال عن الحساسية أو الأدوية',
             correct: false,
-            feedback: '❌ غير دقيق: أهملت عوامل خطورة الشرايين التاجية (HTN, DM, Smoking) وحساسية الأدوية اللازمة للعلاج الفوري.'
+            feedback: '❌ ناقص: يجب معرفة عوامل خطورة القلب وحساسية الأسبرين.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 5: Immediate Investigations & Emergency Management (الفحوصات والعلاج الفوري)',
-        patientSay: 'أنا بدخن علبة سجاير يومياً من 20 سنة، وعندي ضغط وسكر، ومش باخد أدوية تانية ولا عندي حساسية من أي دواء.',
-        systemAsk: 'أنهيت التاريخ المرضي المركز. يسألك الممتحن: ما هي الفحوصات الفورية وخطة العلاج الأولية (Initial Management of Suspected ACS)؟',
-        clinicalNote: '12-Lead ECG within 10 mins + Cardiac Troponin. Initial ACS care: Aspirin 300mg chewed, Clopidogrel/Ticagrelor, Sublingual GTN, Morphine if severe pain (MONA protocol, O2 only if SpO2 < 90-94%).',
+        stageTitleEn: '5. Immediate ECG & ACS Management (التدبير الإسعافي الفوري)',
+        patientSay: 'أنا بدخن من 20 سنة وعندي ضغط وسكر، ومش باخد أدوية تانية ولا عندي حساسية.',
+        systemAsk: 'ما هي الفحوصات الفورية وخطة العلاج الأولية الآن؟',
+        clinicalNote: '12-Lead ECG < 10 mins, Cardiac Troponin, Aspirin 300mg chewed, P2Y12 inhibitor, Sublingual GTN, Morphine if needed.',
         options: [
           {
-            text: 'عمل رسم قلب (12-Lead ECG) خلال 10 دقائق، سحب Cardiac Troponin، توصيل مونيتور، وإعطاء Aspirin 300mg مضغاً + Nitroglycerin تحت اللسان + مسكن للألم، مع عدم إعطاء أكسجين روتيني لأن SpO2 95%',
+            text: 'عمل 12-Lead ECG خلال 10 دقائق، سحب Troponin، توصيل مونيتور، وإعطاء Aspirin 300mg مضغاً + Nitroglycerin تحت اللسان + مسكن للألم',
             correct: true,
-            feedback: '✅ إجابة احترافية متكاملة! ذكرت الـ ECG في أقل من 10 دقائق، التروبونين، الأسبرين مضغاً، والانتباه للتوصيات الحديثة بعدم إعطاء الأكسجين إلا إذا قل التشبع عن 90-94%.'
+            feedback: '✅ إجابة احترافية متكاملة! أنهيت المحطة بنجاح كامل.'
           },
           {
-            text: 'إعطاء مضاد حيوي وريدي وحجز المريض لعمل رسم قلب في اليوم التالي',
+            text: 'إعطاء مضاد حيوي وحجز المريض لعمل رسم قلب غداً صباحاً',
             correct: false,
-            feedback: '❌ خطأ جسيم: تأخير رسم القلب والأسبرين في حالة اشتباه جلطة القلب يؤدي لتلف عضلة القلب.'
+            feedback: '❌ خطأ جسيم: تأخير الـ ECG والأسبرين يؤدي لتلف عضلة القلب.'
           }
         ]
       }
     ],
     checklist: [
       {
-        categoryEn: '1. Introduction & Communication (التعريف والتواصل)',
+        categoryEn: '1. التهيئة والتقييم الأولي (Introduction & ABCDE)',
         items: [
-          { id: 'c1', textEn: 'Washes/sanitizes hands & introduces self clearly with role', textAr: 'تعقيم اليدين والتعريف بالنفس والصفة الطبية بوضوح', weight: 1, critical: false },
-          { id: 'c2', textEn: 'Confirms patient identity (Name & Age) and obtains verbal consent', textAr: 'التأكد من هوية المريض (الاسم والعمر) واستئذانه', weight: 1, critical: false },
-          { id: 'c3', textEn: 'Ensures hemodynamic stability (ABCDE) & patient comfort first', textAr: 'التأكد من استقرار العلامات الحيوية ومجرى الهواء والاطمئنان على راحة المريض', weight: 2, critical: true }
+          { id: 'c1', textEn: 'Hand hygiene, self-introduction & patient identity confirmation', textAr: 'تعقيم اليدين، التعريف بالنفس، والتأكد من هوية المريض', weight: 1, critical: false },
+          { id: 'c2', textEn: 'Ensures hemodynamic stability (ABCDE) & checks Vitals monitor', textAr: 'التأكد من استقرار مجرى الهواء والعلامات الحيوية (ABCDE)', weight: 2, critical: true }
         ]
       },
       {
-        categoryEn: '2. History of Presenting Complaint - SOCRATES (تحليل شكوى ألم الصدر)',
+        categoryEn: '2. تحليل ألم الصدر (SOCRATES Pain History)',
         items: [
-          { id: 'c4', textEn: 'Site & Onset: Clarifies exact site (central/retrosternal) and acute onset', textAr: 'تحديد مكان الألم بدقة وكيفية بدايته (Site & Onset)', weight: 1, critical: false },
-          { id: 'c5', textEn: 'Character & Radiation: Elicits crushing/heavy nature and radiation to left arm/neck/jaw', textAr: 'السؤال عن طبيعة الألم العاصرة وامتداده للذراع الأيسر أو الرقبة والفك', weight: 2, critical: true },
-          { id: 'c6', textEn: 'Associations: Asks about sweating (diaphoresis), nausea, vomiting, and dyspnea', textAr: 'السؤال عن الأعراض المصاحبة (التعرق الغزير، الغثيان، ضيق التنفس)', weight: 1, critical: false },
-          { id: 'c7', textEn: 'Timing, Exacerbating/Relieving factors & Severity (1-10 scale)', textAr: 'السؤال عن المدة، العوامل التي تزيد أو تقلل الألم، وتقييم الشدة من 1 إلى 10', weight: 1, critical: false }
+          { id: 'c3', textEn: 'Site, Onset, Character & Radiation (left arm/neck/jaw)', textAr: 'تحليل المكان، البداية، طبيعة الألم العاصرة، وامتداده للذراع الأيسر أو الفك', weight: 2, critical: true },
+          { id: 'c4', textEn: 'Associated symptoms (diaphoresis, nausea, dyspnea) & Severity (1-10)', textAr: 'السؤال عن التعرق الغزير، الغثيان، ضيق التنفس، وتقييم الشدة من 10', weight: 1, critical: false },
+          { id: 'c5', textEn: 'Excludes differentials: Aortic Dissection & Pulmonary Embolism', textAr: 'استبعاد انسلاخ الأورطي والجلطة الرئوية', weight: 2, critical: false }
         ]
       },
       {
-        categoryEn: '3. Differential Diagnosis & Red Flags (التشخيص التفريقي)',
+        categoryEn: '3. عوامل الخطورة والتدبير الطارئ (Risk Factors & ACS Care)',
         items: [
-          { id: 'c8', textEn: 'Screens for Aortic Dissection (tearing pain radiating to interscapular back)', textAr: 'استبعاد انسلخ الأورطي (ألم حاد يمتد للظهر بين لوحي الكتف)', weight: 1, critical: false },
-          { id: 'c9', textEn: 'Screens for Pulmonary Embolism (pleuritic pain, hemoptysis, DVT risk/leg swelling)', textAr: 'استبعاد الجلطة الرئوية (ألم مع التنفس، نفث دموي، تورم الساق)', weight: 1, critical: false }
-        ]
-      },
-      {
-        categoryEn: '4. Cardiovascular Risk Factors & Past History (عوامل الخطورة والتاريخ الدوائي)',
-        items: [
-          { id: 'c10', textEn: 'Assesses major CAD risk factors (HTN, DM, Dyslipidemia, Smoking, Family Hx)', textAr: 'تقييم عوامل خطورة الشرايين التاجية (الضغط، السكر، الدهون، التدخين، التاريخ العائلي)', weight: 2, critical: false },
-          { id: 'c11', textEn: 'Checks drug allergies (especially Aspirin) & contraindications to Nitrates (PDE-5 inhibitors)', textAr: 'التحقق من حساسية الأدوية (الأسبرين) وموانع النيترات (مثل تناول Sildenafil)', weight: 2, critical: true }
-        ]
-      },
-      {
-        categoryEn: '5. Immediate Investigations & ACS Management (الفحوصات والتدبير الطارئ)',
-        items: [
-          { id: 'c12', textEn: 'Orders immediate 12-lead ECG (within 10 minutes) & Serial High-Sensitivity Troponin', textAr: 'طلب رسم قلب 12-lead ECG خلال 10 دقائق وإنزيمات القلب (Troponin)', weight: 2, critical: true },
-          { id: 'c13', textEn: 'Initiates acute ACS therapy: Chewed Aspirin 300mg, Antiplatelet, Sublingual GTN, Analgesia', textAr: 'البدء ببروتوكول العلاج الفوري (أسبرين 300 مجم مضغاً، نيتروجليسرين تحت اللسان، مسكن)', weight: 2, critical: true },
-          { id: 'c14', textEn: 'Summarizes findings systematically and communicates empathetically', textAr: 'تلخيص الحالة بشكل منظم والتواصل بلباقة وتعاطف مع المريض', weight: 1, critical: false }
+          { id: 'c6', textEn: 'Assesses CAD risk factors (HTN, DM, Smoking, Dyslipidemia, Family Hx)', textAr: 'تقييم عوامل خطورة الشرايين التاجية (ضغط، سكر، تدخين، تاريخ عائلي)', weight: 1, critical: false },
+          { id: 'c7', textEn: 'Checks Aspirin allergy & PDE-5 inhibitor use before Nitrates', textAr: 'التحقق من حساسية الأسبرين وموانع النيترات', weight: 2, critical: true },
+          { id: 'c8', textEn: 'Orders 12-lead ECG (<10 min), Troponin & gives Chewed Aspirin 300mg + GTN', textAr: 'طلب رسم قلب خلال 10 دقائق، تروبونين، وإعطاء أسبرين 300 مجم مضغاً ونيتروجليسرين', weight: 2, critical: true }
         ]
       }
     ]
@@ -198,139 +172,118 @@ window.DEFAULT_OSCE_CASES = [
     specialty: 'resp',
     stationNumber: 2,
     stationDurationMinutes: 8,
-    difficulty: 'Intermediate',
-    difficultyAr: 'متوسط',
-    titleAr: 'نوبة الربو الحادة وتقييم الخطورة (Acute Severe Asthma)',
-    titleEn: 'Acute Asthma Exacerbation - Assessment & Management',
-    stationType: 'Emergency Physical Assessment & Management',
-    stationTypeAr: 'التقييم الإكلينيكي والتدبير الطارئ',
-    candidateInstructionsAr: 'شاب يبلغ من العمر 24 عاماً حضر للطوارئ يعاني من ضيق تنفس شديد وتزييق بالصدر (Wheezing). المطلوب: تقييم شدة النوبة (Acute Severe vs Life-Threatening Asthma)، أخذ تاريخ مركز للمحفزات، ووصف خطة العلاج الطارئة.',
-    candidateInstructionsEn: 'A 24-year-old male presents with acute shortness of breath and wheezing. Assess severity (Severe vs Life-Threatening Asthma), identify triggers/history, and outline immediate management.',
+    difficultyAr: 'طوارئ الصدرية',
+    titleAr: 'نوبة الربو الحادة (Acute Severe Asthma)',
+    titleEn: 'Acute Asthma Exacerbation - Triage & Management',
+    stationTypeAr: 'تقييم سريري وتدبير طارئ',
+    candidateInstructionsAr: 'شاب 24 عاماً حضر بضيق تنفس شديد وتزييق بالصدر. قيّم شدة النوبة، ابدأ البروتوكول الإسعافي الفوري، وحدد دواعي التصعيد للعناية المركزة.',
     patientProfile: {
-      name: 'كريم طارق (Karim Tarek)',
-      age: '24 سنة (24 yrs)',
-      gender: 'ذكر (Male)',
-      occupation: 'طالب جامعي (University Student)',
-      chiefComplaint: 'Severe shortness of breath and wheezing for 4 hours (ضيق تنفس شديد وتزييق بالصدر منذ 4 ساعات)'
+      name: 'كريم طارق',
+      age: '24 سنة',
+      chiefComplaint: 'ضيق تنفس شديد وتزييق بالصدر منذ 4 ساعات'
     },
     vitals: {
-      bp: '125/80 mmHg',
+      bp: '125/80',
       hr: '118 bpm',
       rr: '28 /min',
-      temp: '37.2 °C',
-      spo2: '91% on Room Air'
+      temp: '37.2°C',
+      spo2: '91%'
     },
     redFlags: [
-      'Inability to complete sentences in one breath (عدم القدرة على إكمال جملة واحدة في نفس واحد)',
-      'Silent chest on auscultation (غياب أصوات التنفس - علامة نوبة مهددة للحياة!)',
-      'PEFR < 33% or SpO2 < 92% or PaCO2 normal/high (نقص الأكسجين أو احتباس ثاني أكسيد الكربون)',
-      'History of previous ICU admission / intubation for asthma (تاريخ سابق لدخول العناية المركزة)'
+      'عدم القدرة على إكمال جملة في نفس واحد (Inability to complete sentences)',
+      'غياب أصوات التنفس بالسماعة (Silent Chest) أو هبوط SpO2 تحت 92%',
+      'ارتفاع أو حتى طبيعية PaCO2 في غازات الدم (علامة إجهاد عضلات التنفس!)',
+      'إعطاء أي مهدئات (Sedatives) لمريض نوبة الربو الحادة'
     ],
-    clinicalPearls: 'في امتحان الـ OSCE، تذكر علامات Acute Severe Asthma: (PEFR 33-50%, RR >= 25, HR >= 110, Unable to complete sentences). أما علامات Life-Threatening Asthma فتشمل: (SpO2 < 92%, Silent Chest, Cyanosis, Bradycardia, Exhaustion/Confusion).',
+    clinicalPearls: 'تذكر ثلاثية العلاج الفوري لنوبة الربو الحادة: (1) أكسجين لرفع SpO2 إلى 94-98%، (2) جلسات استنشاق SABA + Ipratropium مدفوعة بالأكسجين، (3) كورتيزون جهازي مبكر (Prednisolone 40-50mg أو Hydrocortisone IV).',
     steps: [
       {
-        stageTitleEn: 'Step 1: Rapid Severity & ABCDE Assessment (تقييم شدة النوبة)',
+        stageTitleEn: '1. Severity Classification & Oxygen (تصنيف الشدة والأكسجين)',
         patientSay: 'مش... قادر... آخد... نفسي... البخاخة... مش... جايبة... نتيجة!',
-        systemAsk: 'المريض يتحدث بكلمات متقطعة ولا يستطيع إكمال جملة واحدة، معدل التنفس 28، النبض 118، والأكسجين 91%. كيف تصنف الحالة وما أول إجراء؟',
-        clinicalNote: 'Inability to complete sentences + RR >= 25 + HR >= 110 + SpO2 < 92% indicates Severe approaching Life-Threatening Asthma! Immediate High-Flow Oxygen is priority.',
+        systemAsk: 'المريض يتحدث بكلمات متقطعة، التنفس 28، النبض 118، والأكسجين 91%. ما تصنيفك وأول إجراء؟',
+        clinicalNote: 'SpO2 < 92% + Unable to complete sentences = Acute Severe approaching Life-Threatening Asthma.',
         options: [
           {
-            text: 'أصنفها نوبة ربو شديدة/مهددة للحياة (Acute Severe / Life-Threatening Asthma)، أضع المريض في وضع الجلوس وأبدأ فوراً بأكسجين عالي التدفق للوصول بـ SpO2 إلى 94-98%',
+            text: 'أصنفها نوبة شديدة/مهددة للحياة، أجلِس المريض قائماً وأبدأ فوراً بأكسجين عالي التدفق لضبط SpO2 بين 94-98%',
             correct: true,
-            feedback: '✅ ممتاز! التقطت العلامات الحرجة (عدم إكمال الجملة + SpO2 91%) وبدأت بالأولوية القصوى: الأكسجين لضبط التشبع بين 94-98%.'
+            feedback: '✅ ممتاز! التقطت نقص الأكسجين (< 92%) وبدأت بالأكسجين الفوري في وضع الجلوس.'
           },
           {
-            text: 'أطلب من المريض الاستلقاء على ظهره وأرسله لعمل وظائف تنفس كاملة في العيادة',
+            text: 'أطلب منه الاستلقاء وأرسله لعمل وظائف رئة في العيادة',
             correct: false,
-            feedback: '❌ خطأ خطير: مريض الربو الحاد لا يستطيع الاستلقاء، وتأخير الأكسجين وجلسات البخاخ يشكل خطراً مباشراً.'
+            feedback: '❌ خطأ خطير: الاستلقاء يزيد الاختناق وتأخير الأكسجين يهدد حياته.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 2: First-Line Bronchodilators & Steroids (جلسات الاستنشاق والكورتيزون)',
-        patientSay: 'حاسس بتحسن بسيط مع ماسك الأكسجين بس لسه صدري مقفول يا دكتور.',
-        systemAsk: 'بعد توصيل الأكسجين، ما هي الأدوية الإسعافية من الخط الأول (First-Line Pharmacotherapy) التي يجب إعطاؤها فوراً؟',
-        clinicalNote: 'Oxygen-driven Nebulized SABA (Salbutamol 5mg) + SAMA (Ipratropium Bromide 0.5mg) + Early Systemic Corticosteroids (Oral Prednisolone 40-50mg or IV Hydrocortisone 100mg).',
+        stageTitleEn: '2. First-Line Nebulizers & Steroids (موسعات الشعب والكورتيزون)',
+        patientSay: 'النفس لسه ضيق يا دكتور بعد ما ركبت ماسك الأكسجين.',
+        systemAsk: 'ما هي الأدوية الإسعافية الفورية من الخط الأول؟',
+        clinicalNote: 'Oxygen-driven Nebulized Salbutamol 5mg + Ipratropium 0.5mg + Systemic Corticosteroids.',
         options: [
           {
-            text: 'إعطاء جلسات استنشاق مدفوعة بالأكسجين (Salbutamol 5mg + Ipratropium bromide 0.5mg) مع البدء المبكر بالكورتيزون الجهازي (Prednisolone 40-50mg بالفم أو Hydrocortisone 100mg وريدياً)',
+            text: 'جلسات استنشاق بالأكسجين (Salbutamol 5mg + Ipratropium 0.5mg) مع كورتيزون جهازي مبكر (Prednisolone بالفم أو Hydrocortisone IV)',
             correct: true,
-            feedback: '✅ إجابة قياسية! الجمع بين SABA و Ipratropium مع الكورتيزون المبكر هو حجر الأساس في بروتوكول BTS/GINA لنوبات الربو الحادة.'
+            feedback: '✅ إجابة قياسية وفق بروتوكول BTS/GINA!'
           },
           {
-            text: 'إعطاء مهدئ (Sedative) لتهدئة روع المريض مع مضاد للسعال',
+            text: 'إعطاء مهدئ لتقليل التوتر مع شراب مذيب للبلغم',
             correct: false,
-            feedback: '❌ ممنوع منعاً باتاً! المهدئات (Sedatives) تثبط مركز التنفس في مريض الربو الحاد وقد تؤدي لتوقف التنفس.'
+            feedback: '❌ ممنوع منعاً باتاً! المهدئات تثبط مركز التنفس.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 3: Focused History & High-Risk Background (التاريخ المركز وعوامل الخطورة)',
-        patientSay: 'بدأت أقدر أتكلم أحسن شوية يا دكتور بعد الجلسة... النوبة بدأت بعد ما اتعرضت لتراب ودخان، وبقالي أسبوع بنسى آخد بخاخة الكورتيزون الوقائية.',
-        systemAsk: 'المريض بدأ يستجيب. ما هي أهم الأسئلة التاريخية والفحوصات لتقييم خطورة الحالة؟',
-        clinicalNote: 'Ask about previous ICU admissions/intubation, frequency of SABA use, compliance with ICS inhaler, NSAID/Beta-blocker exposure, and check PEFR & ABG.',
+        stageTitleEn: '3. Focused History & Investigations (التاريخ والفحوصات)',
+        patientSay: 'حاسس إن صدري بدأ يفك شوية بعد الجلسة... أنا بقالي أسبوع ناسي بخاخة الكورتيزون.',
+        systemAsk: 'ما هي أهم الأسئلة والفحوصات لتقييم الخطورة؟',
+        clinicalNote: 'Previous ICU/intubation history, ICS compliance, PEFR measurement, ABG, and CXR if pneumothorax suspected.',
         options: [
           {
-            text: 'أسأل عن تاريخ دخول العناية المركزة أو التنبيب سابقاً، مدى الالتزام ببخاخ الكورتيزون (ICS)، تناول مسكنات NSAIDs أو Beta-blockers، مع قياس PEFR وعمل ABG وفحص الصدر بالسماعة',
+            text: 'أسأل عن دخول العناية المركزة سابقاً، الالتزام بالبخاخ الوقائي، المسكنات (NSAIDs)، مع قياس PEFR وعمل ABG وفحص الصدر بالسماعة',
             correct: true,
-            feedback: '✅ ممتاز! السؤال عن دخول العناية سابقاً وتناول NSAIDs/Beta-blockers مع متابعة PEFR وغازات الدم (ABG) يغطي كافة نقاط التقييم.'
+            feedback: '✅ ممتاز! تاريخ دخول الـ ICU ومتابعة ABG و PEFR أساسيان.'
           },
           {
-            text: 'أكتفي بسماع الصدر ولا داعي للسؤال عن الأدوية أو النوبات السابقة',
+            text: 'لا داعي لأي فحوصات أو أسئلة طالما تحسن قليلاً',
             correct: false,
-            feedback: '❌ غير كافٍ: معرفة تاريخ دخول الـ ICU سابقاً وعدم الانتظام على البخاخ الوقائي أساسي لقرار التنويم وتعديل الخطة.'
+            feedback: '❌ ناقص: يجب تقييم PEFR وغازات الدم واستبعاد المضاعفات.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 4: Second-Line Escalation if Refractory (التصعيد العلاجي عند عدم الاستجابة)',
-        patientSay: 'الممتحن يسألك: ماذا لو لم يستجب المريض لجلسات الاستنشاق المتكررة وبدأ يظهر خمول أو Silent Chest؟',
-        systemAsk: 'ما هي خطوات التصعيد العلاجي (Escalation of Care) في حالة عدم الاستجابة للعلاج الأولي؟',
-        clinicalNote: 'IV Magnesium Sulfate (1.2 - 2g over 20 mins), urgent ICU/Anesthesia consultation for possible mechanical ventilation, Chest X-ray to rule out Pneumothorax.',
+        stageTitleEn: '4. Escalation for Refractory Asthma (التصعيد عند عدم الاستجابة)',
+        patientSay: 'الممتحن: ماذا لو لم يستجب المريض وبدأ يظهر خمول أو Silent Chest؟',
+        systemAsk: 'ما هي خطوات التصعيد العلاجي الفورية؟',
+        clinicalNote: 'IV Magnesium Sulfate (1.2-2g over 20 mins), urgent ICU call for intubation, CXR to exclude Pneumothorax.',
         options: [
           {
-            text: 'إعطاء Magnesium Sulfate (1.2-2g IV) على مدار 20 دقيقة، استدعاء فريق العناية المركزة/التخدير فوراً لاحتمال التنبيب، وعمل Chest X-ray لاستبعاد استرواح الصدر (Pneumothorax)',
+            text: 'إعطاء Magnesium Sulfate (1.2-2g IV) على 20 دقيقة، استدعاء العناية المركزة/التخدير فوراً، وعمل Chest X-ray لاستبعاد Pneumothorax',
             correct: true,
-            feedback: '✅ إجابة متكاملة! المغنيسيوم الوريدي واستدعاء العناية المبكر واستبعاد الـ Pneumothorax هي الإجابات النموذجية لدرجة الامتياز.'
+            feedback: '✅ إجابة متكاملة لطبيب امتياز متفوق!'
           },
           {
-            text: 'كتابة روشتة للمنزل وتحديد موعد متابعة بعد أسبوعين',
+            text: 'كتابة روشتة للمنزل وموعد متابعة بعد أسبوع',
             correct: false,
-            feedback: '❌ خطأ قاتل: ظهور Silent Chest أو الخمول يعني نوبة مهددة للحياة تتطلب تدخل العناية المركزة فوراً.'
+            feedback: '❌ خطأ قاتل: Silent Chest يستلزم تدخل العناية المركزة فوراً.'
           }
         ]
       }
     ],
     checklist: [
       {
-        categoryEn: '1. Initial Rapid Assessment & Severity Classification (التقييم السريع وتصنيف الشدة)',
+        categoryEn: '1. التقييم السريع وتصنيف الشدة (Rapid Severity Assessment)',
         items: [
-          { id: 'a1', textEn: 'Assesses ABCDE and identifies inability to complete sentences', textAr: 'تقييم ABCDE وملاحظة عدم قدرة المريض على إكمال جملة في نفس واحد', weight: 2, critical: true },
-          { id: 'a2', textEn: 'Checks vital signs & PEFR; recognizes Life-Threatening feature (SpO2 < 92%)', textAr: 'مراجعة العلامات الحيوية و PEFR وتحديد علامات الخطورة (SpO2 < 92%)', weight: 2, critical: true },
-          { id: 'a3', textEn: 'Auscultates chest for wheeze vs Silent Chest & checks for cyanosis/exhaustion', textAr: 'فحص الصدر بالسماعة للتفريق بين الـ Wheezes والـ Silent Chest', weight: 2, critical: false }
+          { id: 'a1', textEn: 'Assesses ABCDE, speech (sentences vs words), Vitals & PEFR', textAr: 'تقييم ABCDE، القدرة على الكلام، العلامات الحيوية و PEFR', weight: 2, critical: true },
+          { id: 'a2', textEn: 'Auscultates chest (wheeze vs Silent Chest) & recognizes SpO2 < 92%', textAr: 'سماع الصدر وتحديد علامات النوبة المهددة للحياة (SpO2 < 92%)', weight: 2, critical: true }
         ]
       },
       {
-        categoryEn: '2. Emergency Management Protocol (التدبير الإسعافي الفوري)',
+        categoryEn: '2. البروتوكول الإسعافي الفوري (Immediate Management)',
         items: [
-          { id: 'a4', textEn: 'Administers high-flow supplemental Oxygen to maintain SpO2 94–98%', textAr: 'إعطاء أكسجين عالي التدفق للحفاظ على نسبة التشبع بين 94-98%', weight: 2, critical: true },
-          { id: 'a5', textEn: 'Orders oxygen-driven nebulized Salbutamol (5mg) + Ipratropium Bromide (0.5mg)', textAr: 'إعطاء جلسات استنشاق Salbutamol مع Ipratropium مدفوعة بالأكسجين', weight: 2, critical: true },
-          { id: 'a6', textEn: 'Administers early systemic corticosteroids (Oral Prednisolone 40-50mg or IV Hydrocortisone)', textAr: 'إعطاء كورتيزون جهازي مبكر (Prednisolone بالفم أو Hydrocortisone وريدياً)', weight: 2, critical: true }
-        ]
-      },
-      {
-        categoryEn: '3. Focused History & Investigations (التاريخ المرضي والفحوصات)',
-        items: [
-          { id: 'a7', textEn: 'Asks about triggers (allergens, URTI, NSAIDs, Beta-blockers) & inhaler compliance', textAr: 'السؤال عن محفزات النوبة، المسكنات/حاصرات بيتا، والالتزام بالبخاخ الوقائي', weight: 1, critical: false },
-          { id: 'a8', textEn: 'Checks history of previous hospital/ICU admissions or mechanical ventilation', textAr: 'السؤال عن تاريخ دخول المستشفى أو العناية المركزة سابقاً بسبب الربو', weight: 1, critical: false },
-          { id: 'a9', textEn: 'Orders ABG (noting normal/raised PaCO2 as ominous sign) & CXR if pneumothorax suspected', textAr: 'طلب غازات الدم الشريانية ABG وأشعة الصدر لاستبعاد Pneumothorax', weight: 2, critical: false }
-        ]
-      },
-      {
-        categoryEn: '4. Escalation & Discharge Planning (التصعيد وخطة المتابعة)',
-        items: [
-          { id: 'a10', textEn: 'Mentions IV Magnesium Sulfate (1.2–2g) & ICU review if poor response', textAr: 'ذكر إعطاء سلفات المغنيسيوم وريدياً واستدعاء العناية المركزة عند عدم الاستجابة', weight: 2, critical: false },
-          { id: 'a11', textEn: 'Plans inhaler technique check, written Asthma Action Plan & step-up therapy before discharge', textAr: 'التخطيط لمراجعة طريقة استخدام البخاخ وخطة عمل مكتوبة للربو قبل الخروج', weight: 1, critical: false }
+          { id: 'a3', textEn: 'High-flow Oxygen to maintain SpO2 94–98%', textAr: 'إعطاء أكسجين عالي التدفق للحفاظ على التشبع 94-98%', weight: 2, critical: true },
+          { id: 'a4', textEn: 'Nebulized Salbutamol 5mg + Ipratropium 0.5mg + Systemic Steroids', textAr: 'جلسات Salbutamol + Ipratropium مع كورتيزون جهازي مبكر', weight: 2, critical: true },
+          { id: 'a5', textEn: 'Orders ABG, CXR & considers IV Magnesium Sulfate + ICU review if poor response', textAr: 'طلب ABG وأشعة صدر وإعطاء مغنيسيوم وريدي مع استدعاء العناية عند عدم الاستجابة', weight: 2, critical: false }
         ]
       }
     ]
@@ -340,132 +293,117 @@ window.DEFAULT_OSCE_CASES = [
     specialty: 'surg',
     stationNumber: 3,
     stationDurationMinutes: 8,
-    difficulty: 'Beginner',
-    difficultyAr: 'أساسي',
-    titleAr: 'ألم البطن الحاد والتهاب الزائدة الدودية (Acute Appendicitis)',
-    titleEn: 'Acute Abdominal Pain (RLQ) - Surgical OSCE Station',
-    stationType: 'History, Physical Examination & Surgical Plan',
-    stationTypeAr: 'تاريخ مرضي، فحص سريري، وخطة جراحية',
-    candidateInstructionsAr: 'شابة تبلغ من العمر 21 عاماً تشكو من ألم في البطن بدأ حول السرة ثم انتقل للجانب الأيمن السفلي (Right Iliac Fossa). المطلوب: أخذ التاريخ المرضي، ذكر العلامات السريرية الخاصة بالتهاب الزائدة، وخطة الفحوصات والتجهيز الجراحي.',
-    candidateInstructionsEn: 'A 21-year-old female presents with abdominal pain migrating from the umbilicus to the Right Iliac Fossa (RIF). Take a focused history, describe key physical signs, and outline surgical management.',
+    difficultyAr: 'طوارئ الجراحة',
+    titleAr: 'التهاب الزائدة الدودية الحاد (Acute Appendicitis)',
+    titleEn: 'Acute RLQ Abdominal Pain - Surgical OSCE Station',
+    stationTypeAr: 'تاريخ مرضي، فحص بطن، وتجهيز جراحي',
+    candidateInstructionsAr: 'شابة 21 عاماً تشكو من ألم بالبطن بدأ حول السرة ثم انتقل للجانب الأيمن السفلي (RIF). خذ التاريخ المرضي، اذكر علامات الفحص السريري، وخطة التجهيز الجراحي.',
     patientProfile: {
-      name: 'سارة خالد (Sara Khaled)',
-      age: '21 سنة (21 yrs)',
-      gender: 'أنثى (Female)',
-      occupation: 'طالبة (Student)',
-      chiefComplaint: 'Right lower quadrant abdominal pain for 18 hours (ألم في الربع السفلي الأيمن للبطن منذ 18 ساعة)'
+      name: 'سارة خالد',
+      age: '21 سنة',
+      chiefComplaint: 'ألم بالربع السفلي الأيمن للبطن منذ 18 ساعة'
     },
     vitals: {
-      bp: '115/75 mmHg',
+      bp: '115/75',
       hr: '98 bpm',
       rr: '18 /min',
-      temp: '38.1 °C',
-      spo2: '99% on Room Air'
+      temp: '38.1°C',
+      spo2: '99%'
     },
     redFlags: [
-      'Every female of childbearing age with abdominal pain MUST have a Pregnancy Test (β-hCG) to rule out Ectopic Pregnancy!',
-      'Generalized guarding/rigidity indicates perforation & generalized peritonitis (تخشب البطن علامة انفجار الزائدة)',
-      'Sudden temporary relief of pain followed by worsening peritonitis (علامة انثقاب الزائدة)'
+      'إغفال طلب اختبار الحمل (β-hCG) لأي أنثى في سن الإنجاب تعاني من ألم بطن حاد لاستبعاد الحمل خارج الرحم!',
+      'البدء بالضغط المباشر القوي على منطقة الألم أثناء فحص البطن',
+      'تخشب البطن العام (Generalized rigidity) علامة انفجار الزائدة والتهاب البريتون'
     ],
-    clinicalPearls: 'لا تنسَ أبداً في محطة ألم البطن عند أي سيدة في سن الإنجاب السؤال عن الدورة الشهرية (LMP) وطلب اختبار حمل (β-hCG) لاستبعاد الحمل خارج الرحم (Ectopic Pregnancy)؛ إغفال هذه النقطة في الأوسكي يؤدي لخصم كبير!',
+    clinicalPearls: 'في أي محطة ألم بطن لأنثى في سن الإنجاب: اسأل دائماً عن موعد آخر دورة شهرية (LMP) واطلب اختبار حمل (Urine/Serum β-hCG) كخطوة إلزامية قبل الجراحة.',
     steps: [
       {
-        stageTitleEn: 'Step 1: Migratory Pain & GI Symptoms (تحليل الألم المتنقل والأعراض)',
-        patientSay: 'أهلاً يا دكتور، بطني بتوجعني جداً من امبارح بالليل... الألم بدأ حوالين السرة ودلوقتي نزل واستقر في الجنب اليمين تحت، وبقالي يوم ماليش نفس للأكل خالص.',
-        systemAsk: 'بعد الترحيب بالمريضة، كيف تستكمل تحليل الألم والأعراض المصاحبة الكلاسيكية (Murphy’s Triad)؟',
-        clinicalNote: 'Classic Appendicitis sequence: Periumbilical colicky pain shifting to sharp constant RIF pain + Anorexia, Nausea/Vomiting, and Low-grade fever.',
+        stageTitleEn: '1. Migratory Pain & Murphy Triad (تحليل الألم المتنقل)',
+        patientSay: 'بطني بتوجعني جداً من امبارح... الألم بدأ حوالين السرة ودلوقتي استقر في الجنب اليمين تحت، وماليش نفس للأكل خالص.',
+        systemAsk: 'كيف تستكمل تحليل الألم والأعراض الهضمية المصاحبة؟',
+        clinicalNote: 'Periumbilical colicky pain shifting to constant sharp RIF pain + Anorexia, Nausea/Vomiting, Low-grade fever.',
         options: [
           {
-            text: 'أسأل عن تغير طبيعة الألم (من مغص حول السرة لألم حاد مستمر في RIF يزداد بالحركة أو الكحة)، وعن الغثيان/القيء، فقدان الشهية (Anorexia)، السخونة، وتغير حركة الأمعاء',
+            text: 'أسأل عن تحول الألم لألم حاد مستمر في الـ RIF يزداد بالحركة أو الكحة، وعن فقدان الشهية (Anorexia)، القيء، السخونة، وحركة الأمعاء',
             correct: true,
-            feedback: '✅ أحسنت! وصفت التسلسل الكلاسيكي لالتهاب الزائدة الدودية مع السؤال عن الأعراض الهضمية المصاحبة.'
+            feedback: '✅ أحسنت! وصفت التسلسل الكلاسيكي لالتهاب الزائدة الدودية.'
           },
           {
-            text: 'أخبرها أنه قولون عصبي وأصف لها مهضمات',
+            text: 'أشخصها قولون عصبي وأصرف لها مهضمات',
             correct: false,
-            feedback: '❌ خطأ: الألم المنتقل للـ RIF مع حرارة 38.1 وفقدان شهية هو التهاب زائدة حاد حتى يثبت العكس.'
+            feedback: '❌ خطأ: ألم منتقل للـ RIF مع حرارة 38.1 وفقدان شهية هو التهاب زائدة حاد حتى يثبت العكس.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 2: Gynecological & Urological History (استبعاد أسباب النساء والمسالك)',
-        patientSay: 'رجعت مرتين الصبح يا دكتور، والألم بيزيد جداً مع أي حركة أو لو كحيت.',
-        systemAsk: 'المريضة أنثى عمرها 21 عاماً. ما هي الأسئلة الحاسمة التي يجب طرحها قبل الانتقال للفحص السريري؟',
-        clinicalNote: 'Crucial in female patients: Last Menstrual Period (LMP), vaginal bleeding/discharge (Ectopic pregnancy, PID, Ovarian torsion/cyst), and urinary symptoms (UTI/Ureteric colic).',
+        stageTitleEn: '2. Obgyn & Urinary Exclusion (استبعاد أسباب النساء والمسالك)',
+        patientSay: 'رجعت مرتين الصبح يا دكتور، والألم بيزيد مع أي حركة.',
+        systemAsk: 'المريضة أنثى عمرها 21 عاماً. ما هي الأسئلة الإلزامية لاستبعاد التشخيصات المشابهة؟',
+        clinicalNote: 'Always ask about Last Menstrual Period (LMP), ectopic pregnancy risk, vaginal discharge, and dysuria.',
         options: [
           {
-            text: 'أسأل بلباقة عن موعد آخر دورة شهرية (LMP)، احتمال وجود حمل، أي إفرازات أو نزيف مهبلي، بالإضافة لأعراض المسالك البولية (حرقان أو دم بالبول)',
+            text: 'أسأل بلباقة عن موعد آخر دورة شهرية (LMP)، احتمال الحمل، الإفرازات المهبلية، وأعراض المسالك البولية (حرقان البول)',
             correct: true,
-            feedback: '✅ ممتاز جداً! السؤال عن الدورة الشهرية واستبعاد الحمل خارج الرحم ومشاكل المبيض في أنثى بعمر الإنجاب خطوة أساسية في الأوسكي.'
+            feedback: '✅ ممتاز! استبعاد الحمل خارج الرحم ومشاكل المبيض الأيمن درجة أساسية في الأوسكي.'
           },
           {
-            text: 'لا داعي للسؤال عن تاريخ النساء طالما الألم في جهة الزائدة',
+            text: 'لا داعي للسؤال عن الدورة الشهرية طالما الألم في مكان الزائدة',
             correct: false,
-            feedback: '❌ خطأ شائع في الأوسكي: التواء المبيض أو الحمل خارج الرحم بالجهة اليمنى يتشابه تماماً مع التهاب الزائدة.'
+            feedback: '❌ خطأ شائع يفقد درجات حرجة في الامتحان.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 3: Focused Abdominal Examination Signs (علامات الفحص الإكلينيكي)',
-        patientSay: 'الدورة منتظمة وكانت من أسبوعين، ومفيش أي حرقان في البول.',
-        systemAsk: 'يطلب منك الممتحن إجراء فحص البطن وذكر العلامات السريرية الخاصة بالتهاب الزائدة الدودية. ماذا ستفعل؟',
-        clinicalNote: 'Warm hands, expose from nipples to knees (with chaperone), start palpation away from pain (LIF), check McBurney’s point tenderness, Rovsing’s sign, Psoas sign, Obturator sign, and Rebound/Percussion tenderness.',
+        stageTitleEn: '3. Abdominal Examination Signs (علامات فحص البطن)',
+        patientSay: 'الدورة منتظمة وكانت من أسبوعين، ومفيش حرقان في البول.',
+        systemAsk: 'ما هي خطواتك وعلاماتك الخاصة عند فحص بطن المريضة؟',
+        clinicalNote: 'Chaperone, warm hands, start palpation away from pain (LIF), check McBurney point, Rovsing, Psoas, Obturator & Percussion tenderness.',
         options: [
           {
-            text: 'أستأذن بوجود ممرضة (Chaperone)، أبدأ الجس السطحي من الجهة البعيدة عن الألم (LIF) وصولاً لـ RIF، وأفحص McBurney’s point tenderness، وعلامات Rovsing، Psoas، Obturator، و Percussion tenderness',
+            text: 'أستأذن بوجود ممرضة (Chaperone)، أبدأ الجس من الجهة البعيدة عن الألم (LIF)، وأفحص McBurney point و Rovsing و Psoas و Obturator signs',
             correct: true,
-            feedback: '✅ إجابة نموذجية! البدء بعيداً عن مكان الألم واستخدام الـ Percussion tenderness بدلاً من الضغط العنيف يظهر مهارة سريرية عالية.'
+            feedback: '✅ إجابة نموذجية! البدء بعيداً عن مكان الألم يظهر مهارة سريرية عالية.'
           },
           {
-            text: 'أضغط بقوة مباشرة على مكان الألم في الجانب الأيمن السفلي كأول خطوة',
+            text: 'أضغط بقوة مباشرة على مكان الألم في الجانب الأيمن السفلي أولاً',
             correct: false,
-            feedback: '❌ خطأ في الفحص السريري: البدء بالضغط المباشر على منطقة الألم يسبب إيلاماً شديداً للمريض ويفقدك درجات الفحص في الأوسكي.'
+            feedback: '❌ خطأ في تكنيك الفحص السريري.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 4: Workup & Pre-operative Preparation (الفحوصات والتجهيز الجراحي)',
-        patientSay: 'الممتحن يخبرك: الفحص أظهر Tenderness & Rebound في نقطة McBurney مع إيجابية علامة Rovsing. ما هي خطتك؟',
-        systemAsk: 'ما هي الفحوصات المطلوبة وخطة التجهيز قبل عملية استئصال الزائدة (Pre-op Management)؟',
-        clinicalNote: 'Urine β-hCG (mandatory!), Urinalysis, CBC/CRP, Pelvic/Abdominal Ultrasound. Pre-op: NPO (Nil Per Os), IV fluids, IV Analgesia, Prophylactic Broad-Spectrum IV Antibiotics, Surgical Consent for Laparoscopic Appendectomy.',
+        stageTitleEn: '4. Workup & Pre-op Management (الفحوصات والتجهيز الجراحي)',
+        patientSay: 'الممتحن: الفحص أظهر Rebound tenderness في نقطة McBurney. ما خطتك؟',
+        systemAsk: 'ما هي الفحوصات والتجهيزات الجراحية قبل العملية؟',
+        clinicalNote: 'Mandatory β-hCG, CBC, CRP, Urinalysis, Ultrasound + NPO, IV Fluids, IV Antibiotics, Analgesia, Consent for Appendectomy.',
         options: [
           {
-            text: 'طلب اختبار حمل (β-hCG)، تحليل بول، CBC & CRP، وسونار للبطن والحوض (US)، مع تصويم المريضة (NPO)، محاليل وريدية، مسكن ومضاد حيوي وقائي وريدي، وأخذ موافقة لعملية Laparoscopic Appendectomy',
+            text: 'طلب اختبار حمل (β-hCG)، تحليل بول، CBC/CRP، وسونار بطن وحوض، مع تصويم المريضة (NPO)، محاليل ومضاد حيوي وريدي، وموافقة لعملية استئصال الزائدة',
             correct: true,
-            feedback: '✅ ممتاز! جمعت بين الفحوصات التأكيدية (بما فيها اختبار الحمل والسونار) وبين خطوات التجهيز الجراحي القياسية (NPO, IV Fluids, Antibiotics, Consent).'
+            feedback: '✅ ممتاز! جمعت بين الفحوصات التأكيدية والتجهيز الجراحي الكامل (NPO, Fluids, Antibiotics, Consent).'
           },
           {
-            text: 'إعطاء ملينات قوية للمريضة وإرسالها للمنزل',
+            text: 'إعطاء ملينات قوية وإرسالها للمنزل',
             correct: false,
-            feedback: '❌ خطأ خطير: إعطاء ملينات في التهاب الزائدة الحاد قد يؤدي لانفجارها (Perforation).'
+            feedback: '❌ خطر شديد: الملينات قد تسبب انفجار الزائدة الملتهبة.'
           }
         ]
       }
     ],
     checklist: [
       {
-        categoryEn: '1. History of Acute Abdominal Pain (تاريخ ألم البطن الحاد)',
+        categoryEn: '1. التاريخ المرضي الموجه (Focused Surgical History)',
         items: [
-          { id: 's1', textEn: 'Elicits migratory pain pattern (Periumbilical to Right Iliac Fossa)', textAr: 'استنباط انتقال الألم من حول السرة إلى الربع السفلي الأيمن (RIF)', weight: 2, critical: true },
-          { id: 's2', textEn: 'Asks about associated anorexia, nausea/vomiting, fever, and bowel habit changes', textAr: 'السؤال عن فقدان الشهية، الغثيان والقيء، الحرارة، وتغير الإخراج', weight: 1, critical: false },
-          { id: 's3', textEn: 'Takes thorough Gynecological history (LMP, pregnancy possibility, discharge) & Urinary symptoms', textAr: 'أخذ تاريخ مفصل للدورة الشهرية واحتمال الحمل وأعراض المسالك البولية', weight: 2, critical: true }
+          { id: 's1', textEn: 'Elicits migratory pain (umbilicus to RIF), anorexia, vomiting & fever', textAr: 'استنباط انتقال الألم من السرة إلى RIF مع فقدان الشهية والقيء والحرارة', weight: 2, critical: true },
+          { id: 's2', textEn: 'Takes thorough OB/GYN history (LMP, pregnancy) & urinary symptoms', textAr: 'السؤال عن الدورة الشهرية واحتمال الحمل وأعراض المسالك البولية', weight: 2, critical: true }
         ]
       },
       {
-        categoryEn: '2. Abdominal Physical Examination Technique (مهارة فحص البطن)',
+        categoryEn: '2. الفحص السريري والتجهيز الجراحي (Exam & Pre-op Plan)',
         items: [
-          { id: 's4', textEn: 'Requests a chaperone, positions patient supine with arms at sides, warms hands', textAr: 'طلب وجود مرافق/ممرضة، وضع المريضة بشكل صحيح، وتدفئة اليدين', weight: 1, critical: false },
-          { id: 's5', textEn: 'Starts light then deep palpation away from site of pain (starts in LIF) watching patient’s face', textAr: 'البدء بالجس بعيداً عن مكان الألم مع مراقبة تعابير وجه المريضة', weight: 2, critical: true },
-          { id: 's6', textEn: 'Correctly assesses McBurney’s point tenderness, guarding & percussion/rebound tenderness', textAr: 'فحص نقطة McBurney والـ Guarding والـ Percussion/Rebound tenderness بدقة', weight: 2, critical: true },
-          { id: 's7', textEn: 'Demonstrates special appendicitis signs (Rovsing’s, Psoas, Obturator signs)', textAr: 'تطبيق العلامات الخاصة بالزائدة (Rovsing, Psoas, Obturator signs)', weight: 2, critical: false }
-        ]
-      },
-      {
-        categoryEn: '3. Investigations & Pre-operative Plan (الفحوصات والخطة الجراحية)',
-        items: [
-          { id: 's8', textEn: 'Orders mandatory Urine/Serum β-hCG pregnancy test & Urinalysis', textAr: 'طلب اختبار الحمل (β-hCG) إلزامياً وتحليل البول', weight: 2, critical: true },
-          { id: 's9', textEn: 'Orders CBC, CRP, and Abdominal/Pelvic Ultrasound (can calculate Alvarado Score)', textAr: 'طلب صورة دم كاملة، CRP، وسونار للبطن والحوض (مع حساب Alvarado Score)', weight: 1, critical: false },
-          { id: 's10', textEn: 'Initiates pre-op care: NPO, IV fluids, analgesia, IV antibiotics, surgical consent for Appendectomy', textAr: 'بدء التجهيز الجراحي (تصويم NPO، محاليل، مضاد حيوي وريدي، وموافقة الجراحة)', weight: 2, critical: true }
+          { id: 's3', textEn: 'Palpates starting away from pain (LIF) & checks McBurney, Rovsing, Psoas signs', textAr: 'البدء بالجس بعيداً عن الألم وفحص علامات McBurney و Rovsing و Psoas', weight: 2, critical: true },
+          { id: 's4', textEn: 'Orders mandatory β-hCG pregnancy test, CBC, CRP, Urinalysis & Ultrasound', textAr: 'طلب اختبار الحمل إلزامياً، صورة دم، تحليل بول، وسونار', weight: 2, critical: true },
+          { id: 's5', textEn: 'Pre-op preparation: NPO, IV fluids, analgesia, IV antibiotics & surgical consent', textAr: 'التجهيز الجراحي: تصويم NPO، محاليل، مضاد حيوي وريدي، وموافقة العملية', weight: 2, critical: false }
         ]
       }
     ]
@@ -475,137 +413,319 @@ window.DEFAULT_OSCE_CASES = [
     specialty: 'neuro',
     stationNumber: 4,
     stationDurationMinutes: 8,
-    difficulty: 'Advanced',
-    difficultyAr: 'متقدم',
-    titleAr: 'السكتة الدماغية الحادة ونافذة الإذابة (Acute Ischemic Stroke)',
-    titleEn: 'Acute Stroke Assessment & Thrombolysis Eligibility',
-    stationType: 'Emergency Neurological Triage & Management',
+    difficultyAr: 'طوارئ الأعصاب',
+    titleAr: 'السكتة الدماغية الحادة (Acute Ischemic Stroke)',
+    titleEn: 'Acute Stroke Triage & Thrombolysis (rtPA)',
     stationTypeAr: 'تقييم عصبي طارئ وقرار مذيب الجلطة',
-    candidateInstructionsAr: 'رجل يبلغ من العمر 63 عاماً أحضرته أسرته للطوارئ بسبب ضعف مفاجئ في الجانب الأيمن من الجسم وصعوبة في النطق. المطلوب: تحديد وقت بداية الأعراض بدقة (Last Known Well)، تقييم FAST/NIHSS، طلب الأشعة الفورية، ومراجعة شروط وموانع إعطاء مذيب الجلطة (rtPA / Alteplase).',
-    candidateInstructionsEn: 'A 63-year-old male presents with sudden right-sided weakness and slurred speech. Determine exact "Last Known Well" time, perform focused neuro assessment, order emergent imaging, and evaluate thrombolysis (rtPA) eligibility.',
+    candidateInstructionsAr: 'رجل 63 عاماً حضر بضعف مفاجئ في الجانب الأيمن وثقل باللسان منذ 90 دقيقة. حدد توقيت البداية، استبعد مقلدات الجلطة، وراجع شروط مذيب الجلطة (rtPA).',
     patientProfile: {
-      name: 'محمود عبد العزيز (Mahmoud Abdelaziz)',
-      age: '63 سنة (63 yrs)',
-      gender: 'ذكر (Male)',
-      occupation: 'مهندس بالمعاش (Retired Engineer)',
-      chiefComplaint: 'Sudden right arm/leg weakness and slurred speech for 90 minutes (ضعف مفاجئ بالجانب الأيمن وثقل باللسان منذ ساعة ونصف)'
+      name: 'محمود عبد العزيز',
+      age: '63 سنة',
+      chiefComplaint: 'ضعف مفاجئ بالجانب الأيمن وثقل باللسان منذ 90 دقيقة'
     },
     vitals: {
-      bp: '175/100 mmHg',
-      hr: '88 bpm (Irregular)',
+      bp: '175/100',
+      hr: '88 bpm',
       rr: '16 /min',
-      temp: '36.9 °C',
-      spo2: '97% on Room Air'
+      temp: '36.9°C',
+      spo2: '97%'
     },
     redFlags: [
-      'Always check Capillary Blood Glucose first! Hypoglycemia is the #1 stroke mimic (نقص السكر يقلد أعراض الجلطة الدماغية)',
-      'Never give Aspirin or Anticoagulants before a Non-Contrast Brain CT excludes hemorrhage! (ممنوع إعطاء أسبرين قبل الأشعة المقطعية)',
-      'Exact "Last Known Well" time determines eligibility for IV Thrombolysis (< 4.5 hours window)',
-      'BP must be lowered below 185/110 mmHg before giving IV rtPA (ضبط الضغط قبل إعطاء مذيب الجلطة)'
+      'إغفال قياس سكر الدم العشوائي الفوري (Hypoglycemia هي أشهر مقلد للسكتة الدماغية!)',
+      'إعطاء الأسبرين أو أي مسيلات قبل عمل أشعة مقطعية بدون صبغة (Non-Contrast CT) لاستبعاد النزيف',
+      'إعطاء مذيب الجلطة (rtPA) إذا كان ضغط الدم أعلى من 185/110 دون خفضه أولاً'
     ],
-    clinicalPearls: 'في محطة السكتة الدماغية (Stroke OSCE): أول فحص بجانب السرير هو قياس سكر الدم العشوائي (Fingerstick Glucose) لاستبعاد نقص السكر، وأول أشعة هي Non-Contrast CT Brain لاستبعاد النزيف قبل أي دواء مسيل!',
+    clinicalPearls: 'في محطة الـ Stroke: أول فحص بجانب السرير هو قياس سكر الدم (Fingerstick Glucose)، وأول أشعة هي Non-Contrast Brain CT لاستبعاد النزيف، ونافذة مذيب الجلطة الوريدي هي 4.5 ساعات من آخر وقت كان فيه المريض طبيعياً (Last Known Well).',
     steps: [
       {
-        stageTitleEn: 'Step 1: ABCDE, Blood Glucose & Last Known Well Time (توقيت البداية وسكر الدم)',
-        patientSay: 'ابن المريض: والدي كان بيتكلم معانا كويس جداً على الفطار الساعة 8:30 الصبح، وفجأة الساعة 9:00 كوباية الشاي وقعت من إيده اليمين ولسانه تقل!',
-        systemAsk: 'الساعة الآن 10:30 صباحاً (مر 90 دقيقة). ما هي أول خطوتين حاسمتين في التقييم السريري الأولي؟',
-        clinicalNote: 'Confirm ABCDE & Exact "Last Known Well" time (within 4.5h window for IV thrombolysis) + Immediate bedside Capillary Blood Glucose to rule out hypoglycemia mimic.',
+        stageTitleEn: '1. Last Known Well & Blood Glucose (توقيت البداية وسكر الدم)',
+        patientSay: 'ابن المريض: والدي كان فايق وبيتكلم طبيعي الساعة 8:30، وفجأة الساعة 9:00 كوباية الشاي وقعت من إيده اليمين ولسانه تقل!',
+        systemAsk: 'مر 90 دقيقة على الأعراض. ما هما أول خطوتين حاسمتين الآن؟',
+        clinicalNote: 'Confirm ABCDE + Exact Last Known Well time (< 4.5h window) + Immediate Bedside Blood Glucose.',
         options: [
           {
-            text: 'تأمين ABCDE، توثيق وقت البداية الدقيق (منذ 90 دقيقة - داخل نافذة الـ 4.5 ساعات)، وقياس سكر الدم الفوري (Capillary Blood Glucose) لاستبعاد نقص السكر المقلد للجلطة',
+            text: 'تأمين ABCDE، توثيق وقت البداية الدقيق (داخل نافذة 4.5 ساعات)، وقياس سكر الدم الفوري لاستبعاد هبوط السكر المقلد للجلطة',
             correct: true,
-            feedback: '✅ ممتاز! قياس السكر الفوري وتحديد وقت Last Known Well هما أهم نقطتين في بداية محطة الـ Stroke.'
+            feedback: '✅ ممتاز! قياس السكر الفوري وتحديد وقت البداية هما مفتاح محطة السكتة الدماغية.'
           },
           {
-            text: 'إعطاؤه قرصين أسبرين فوراً في الاستقبال قبل عمل أي فحص',
+            text: 'إعطاؤه أسبرين وهيبارين فوراً قبل عمل الأشعة',
             correct: false,
-            feedback: '❌ خطأ قاتل! لا يجوز أبداً إعطاء أسبرين أو مضادات تجلط لمريض اشتباه سكتة دماغية قبل استبعاد النزيف بالأشعة المقطعية.'
+            feedback: '❌ خطأ قاتل! يمنع إعطاء أي مسيلات قبل استبعاد نزيف المخ بالأشعة المقطعية.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 2: Focused Neuro Exam (NIHSS) & Emergent Brain CT (الفحص العصبي والأشعة)',
-        patientSay: 'ابن المريض: قياس السكر طلع 135 mg/dL يا دكتور.',
-        systemAsk: 'السكر طبيعي. ما هو الفحص العصبي السريع الذي ستجريه وما هي الأشعة الفورية المطلوبة؟',
-        clinicalNote: 'Focused neurological assessment using NIHSS (Facial palsy, Arm/Leg motor drift, Speech/Aphasia, Gaze, Visual fields) + Immediate Non-Contrast CT Brain (and CT Angiography for LVO).',
+        stageTitleEn: '2. NIHSS Exam & Emergent CT Brain (الفحص العصبي والأشعة)',
+        patientSay: 'قياس السكر العشوائي طلع 135 mg/dL يا دكتور.',
+        systemAsk: 'ما هو التقييم العصبي والأشعة الفورية المطلوبة؟',
+        clinicalNote: 'Focused NIHSS assessment + Emergent Non-Contrast CT Brain.',
         options: [
           {
-            text: 'إجراء تقييم عصبي مركز بمقياس NIHSS (الوجه، قوة الطرفين، النطق، مجال الإبصار) وطلب أشعة مقطعية بدون صبغة فوراً (Urgent Non-Contrast CT Brain) مع ECG',
+            text: 'تقييم عصبي سريع بمقياس NIHSS وطلب أشعة مقطعية على المخ بدون صبغة فوراً (Urgent Non-Contrast CT Brain) مع ECG',
             correct: true,
-            feedback: '✅ إجابة دقيقة! مقياس NIHSS يحدد شدة الجلطة، والـ Non-Contrast CT Brain الفوري هو الفاصل لاستبعاد النزيف الدماغي.'
+            feedback: '✅ إجابة دقيقة! الأشعة المقطعية الفورية بدون صبغة تحسم استبعاد النزيف.'
           },
           {
-            text: 'انتظار يومين لعمل رنين مغناطيسي غير عاجل في العيادة الخارجية',
+            text: 'حجز موعد رنين مغناطيسي بعد يومين في العيادة',
             correct: false,
-            feedback: '❌ خطأ جسيم: "Time is Brain" - كل دقيقة تأخير تدمر ملايين الخلايا العصبية وتضيع فرصة إذابة الجلطة.'
+            feedback: '❌ خطأ جسيم: Time is Brain!'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 3: Thrombolysis Contraindications Check (مراجعة موانع مذيب الجلطة)',
-        patientSay: 'الممتحن: الأشعة المقطعية أظهرت عدم وجود نزيف (No Intracranial Hemorrhage)، ومقياس NIHSS = 11. أنت تفكر في إعطاء IV Alteplase (rtPA).',
-        systemAsk: 'ما هي أهم الأسئلة التي يجب مراجعتها مع الأسرة للتأكد من عدم وجود موانع لإعطاء مذيب الجلطة (Contraindications to IV Thrombolysis)؟',
-        clinicalNote: 'Key Contraindications: Prior intracranial hemorrhage, stroke/head trauma/major surgery in past 3 months, active internal bleeding, current anticoagulant use (DOACs/Warfarin with INR > 1.7), severe uncontrolled BP > 185/110.',
+        stageTitleEn: '3. Thrombolysis Contraindications (مراجعة موانع مذيب الجلطة)',
+        patientSay: 'الممتحن: الأشعة المقطعية أظهرت عدم وجود نزيف، والضغط 175/100. تفكر في إعطاء IV Alteplase (rtPA).',
+        systemAsk: 'ما هي أهم موانع إعطاء مذيب الجلطة التي تراجعها مع الأسرة؟',
+        clinicalNote: 'Prior ICH, stroke/head trauma/major surgery in past 3 months, active bleeding, anticoagulant use, BP > 185/110.',
         options: [
           {
-            text: 'أسأل عن أي تاريخ نزيف بالمخ سابقاً، أو جراحة كبرى/إصابة رأس خلال آخر 3 أشهر، أو نزيف نشط، وهل يتناول مضادات تخثر (Warfarin أو DOACs)، مع مراقبة ضغط الدم ليكون أقل من 185/110',
+            text: 'أسأل عن تاريخ نزيف سابق بالمخ، أو جراحة كبرى/إصابة رأس خلال 3 أشهر، أو تناول أدوية سيولة، مع التأكد أن الضغط أقل من 185/110',
             correct: true,
-            feedback: '✅ رائع! مراجعة قائمة موانع الـ rtPA وضبط الضغط تحت 185/110 هي خطوة критиكية لسلامة المريض في الأوسكي.'
+            feedback: '✅ رائع! مراجعة موانع الـ rtPA خطوة حرجة لسلامة المريض.'
           },
           {
-            text: 'إعطاء مذيب الجلطة فوراً دون سؤال الأسرة عن أي أدوية أو عمليات سابقة',
+            text: 'إعطاء المذيب دون سؤال الأسرة عن أي أدوية أو عمليات',
             correct: false,
-            feedback: '❌ خطر شديد: إعطاء rtPA لمريض يتناول مضادات سيولة أو أجرى جراحة حديثة قد يسبب نزيفاً دماغياً قاتلاً.'
+            feedback: '❌ خطر شديد قد يسبب نزيفاً دماغياً قاتلاً.'
           }
         ]
       },
       {
-        stageTitleEn: 'Step 4: Thrombolysis Administration & Stroke Unit Care (خطة العلاج ووحدة السكتة)',
-        patientSay: 'ابن المريض: والدي مش بياخد أي أدوية سيولة ولا عمل أي عمليات، وضغطه حالياً 175/100.',
-        systemAsk: 'المريض مؤهل تماماً ومضى ساعتان فقط من بداية الأعراض. ما هي خطتك العلاجية النهائية؟',
-        clinicalNote: 'Obtain informed consent, administer IV Alteplase (0.9 mg/kg, max 90mg; 10% bolus, 90% over 60 mins) or Tenecteplase, evaluate for Mechanical Thrombectomy if Large Vessel Occlusion (LVO), keep NPO until swallow screen, admit to Stroke Unit, delay Aspirin for 24h post-rtPA.',
+        stageTitleEn: '4. rtPA Protocol & Post-Thrombolysis Care (إعطاء المذيب والرعاية)',
+        patientSay: 'لا توجد أي موانع يا دكتور، والأسرة موافقة.',
+        systemAsk: 'ما هي خطة إعطاء المذيب والتعليمات التالية له؟',
+        clinicalNote: 'IV Alteplase 0.9 mg/kg (max 90mg), NPO until swallow screen, withhold Aspirin/Anticoagulants for 24h post-rtPA.',
         options: [
           {
-            text: 'شرح الفوائد والمخاطر وأخذ الموافقة لإعطاء IV Alteplase (0.9 mg/kg)، تقييم الحاجة لـ Mechanical Thrombectomy، إبقاء المريض صائماً لحين اختبار البلع (Swallow Screen)، وتأجيل الأسبرين لمدة 24 ساعة بعد المذيب',
+            text: 'إعطاء IV Alteplase (0.9 mg/kg)، تقييم الحاجة لـ Mechanical Thrombectomy، إبقاء المريض صائماً لحين اختبار البلع (Swallow Screen)، وتأجيل الأسبرين 24 ساعة',
             correct: true,
-            feedback: '✅ إجابة استشاري! تذكرك لاختبار البلع (Swallow assessment) لتجنب الالتهاب الرئوي الاستنشاقي وتأجيل الأسبرين 24 ساعة بعد الـ rtPA يدل على إتقان تام.'
+            feedback: '✅ إجابة استشاري! اختبار البلع وتأجيل الأسبرين 24 ساعة بعد المذيب يضمنان الدرجة النهائية.'
           },
           {
-            text: 'إعطاء مذيب الجلطة مع أسبرين وهيبارين في نفس اللحظة وإطعام المريض بالفم فوراً',
+            text: 'إعطاء المذيب مع أسبرين في نفس الوقت وإطعام المريض بالفم فوراً',
             correct: false,
-            feedback: '❌ خطأ: يمنع إعطاء الأسبرين أو الهيبارين خلال أول 24 ساعة من إعطاء مذيب الجلطة، ويمنع الأكل قبل تقييم البلع.'
+            feedback: '❌ خطأ: يمنع الأسبرين أول 24 ساعة بعد المذيب ويمنع الأكل قبل اختبار البلع.'
           }
         ]
       }
     ],
     checklist: [
       {
-        categoryEn: '1. Initial Triage & Stroke Mimic Exclusion (التقييم الأولي واستبعاد المقلدات)',
+        categoryEn: '1. التقييم الأولي والأشعة الطارئة (Triage & Brain Imaging)',
         items: [
-          { id: 'n1', textEn: 'Assesses ABCDE and establishes exact "Last Known Well" time', textAr: 'تقييم ABCDE وتحديد وقت بداية الأعراض الدقيق (Last Known Well)', weight: 2, critical: true },
-          { id: 'n2', textEn: 'Checks immediate bedside Capillary Blood Glucose to exclude hypoglycemia', textAr: 'قياس سكر الدم الفوري بجانب السرير لاستبعاد هبوط السكر', weight: 2, critical: true },
-          { id: 'n3', textEn: 'Performs focused neurological assessment & calculates NIHSS score', textAr: 'إجراء فحص عصبي مركز وتقييم شدة الحالة بمقياس NIHSS', weight: 2, critical: false }
+          { id: 'n1', textEn: 'Establishes exact "Last Known Well" time & checks bedside Blood Glucose', textAr: 'تحديد وقت البداية الدقيق وقياس سكر الدم الفوري لاستبعاد هبوط السكر', weight: 2, critical: true },
+          { id: 'n2', textEn: 'Performs NIHSS assessment & orders immediate Non-Contrast CT Brain', textAr: 'إجراء تقييم NIHSS وطلب أشعة مقطعية عاجلة بدون صبغة لاستبعاد النزيف', weight: 2, critical: true }
         ]
       },
       {
-        categoryEn: '2. Emergent Neuroimaging & Diagnostics (الأشعة والفحوصات الطارئة)',
+        categoryEn: '2. بروتوكول مذيب الجلطة (Thrombolysis Safety & Care)',
         items: [
-          { id: 'n4', textEn: 'Orders immediate Non-Contrast CT Brain to rule out Intracranial Hemorrhage', textAr: 'طلب أشعة مقطعية عاجلة على المخ بدون صبغة لاستبعاد النزيف', weight: 2, critical: true },
-          { id: 'n5', textEn: 'Orders CT Angiography (for Large Vessel Occlusion), 12-lead ECG (noted AFib), CBC, Coagulation profile (INR)', textAr: 'طلب أشعة بالصبغة للشرايين، رسم قلب (للبحث عن الرجفان الأذيني)، وصورة دم وسيولة INR', weight: 1, critical: false }
+          { id: 'n3', textEn: 'Verifies < 4.5h window, BP < 185/110 & screens for rtPA contraindications', textAr: 'التأكد من نافذة 4.5 ساعات، الضغط أقل من 185/110، وعدم وجود موانع للإذابة', weight: 2, critical: true },
+          { id: 'n4', textEn: 'Administers IV Alteplase (0.9 mg/kg), orders Swallow Screen & holds Aspirin 24h', textAr: 'إعطاء Alteplase بالجرعة القياسية، طلب اختبار البلع، وتأجيل الأسبرين 24 ساعة', weight: 2, critical: false }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'case-peds-gastro',
+    specialty: 'peds',
+    stationNumber: 5,
+    stationDurationMinutes: 8,
+    difficultyAr: 'طوارئ الأطفال',
+    titleAr: 'النزلة المعوية وتقييم الجفاف عند الأطفال (Pediatric Dehydration)',
+    titleEn: 'Pediatric Acute Gastroenteritis & Dehydration Assessment',
+    stationTypeAr: 'تقييم درجة الجفاف وخطة الإرواء',
+    candidateInstructionsAr: 'رضيع عمره 10 أشهر أحضرته والدته بسبب إسهال مائي وقيء منذ يومين. المطلوب: تقييم درجة الجفاف سريرياً (Mild / Moderate / Severe)، استبعاد علامات الخطورة، ووصف خطة الإرواء المناسبة.',
+    patientProfile: {
+      name: 'الطفل عمر',
+      age: '10 أشهر',
+      chiefComplaint: 'إسهال مائي وقيء متكرر منذ يومين'
+    },
+    vitals: {
+      bp: '85/55',
+      hr: '132 bpm',
+      rr: '34 /min',
+      temp: '37.9°C',
+      spo2: '98%'
+    },
+    redFlags: [
+      'خمول شديد أو فقدان الوعي أو تشنجات (Lethargy / Convulsions)',
+      'قيء مدمم أو صفراوي أخضر (Bilious vomiting - استبعد الانسداد المعوي!)',
+      'براز مدمم كالهلام (Red currant jelly stool - استبعد الانغلاف المعوي Intussusception)',
+      'زمن امتلاء الشعيرات > 3 ثوانٍ مع برودة الأطراف (علامة صدمة الجفاف الشديد)'
+    ],
+    clinicalPearls: 'تقييم الجفاف في الأطفال يعتمد على: الحالة العامة (Alert vs Irritable vs Lethargic)، العيون الغائرة، الدموع، جفاف الفم، مرونة الجلد (Skin Turgor)، واليافوخ الأمامي (Anterior Fontanelle) وكمية البول.',
+    steps: [
+      {
+        stageTitleEn: '1. Dehydration Clinical Assessment (تقييم درجة الجفاف)',
+        patientSay: 'الأم: يا دكتور عمر بيعمل إسهال مية 7 مرات في اليوم وبيرجع، وحاساه عطشان جداً وبيعيط من غير دموع وعينيه داخلة لجوه شوية.',
+        systemAsk: 'ما هي أهم العلامات التي تفحصها وتستفسر عنها لتحديد درجة الجفاف؟',
+        clinicalNote: 'Check general appearance, sunken eyes/fontanelle, tears, mucous membranes, skin pinch (turgor), capillary refill time, and urine output (wet diapers).',
+        options: [
+          {
+            text: 'أسأل عن عدد الحفاضات المبللة (كمية البول)، وأفحص درجة الوعي، اليافوخ الأمامي، العيون، جفاف اللسان، مرونة الجلد (Skin pinch)، وزمن امتلاء الشعيرات (Capillary Refill)',
+            correct: true,
+            feedback: '✅ ممتاز! غطيت كافة عناصر جدول تقييم الجفاف القياسي لمنظمة الصحة العالمية (WHO).'
+          },
+          {
+            text: 'أكتفي بوزن الطفل فقط دون فحص سريري أو سؤال عن البول',
+            correct: false,
+            feedback: '❌ ناقص: كمية البول وعلامات الفحص السريري أساسية لتصنيف الجفاف.'
+          }
         ]
       },
       {
-        categoryEn: '3. Thrombolysis Eligibility & Safety Checklist (شروط وموانع مذيب الجلطة)',
-        items: [
-          { id: 'n6', textEn: 'Confirms patient is within 4.5-hour window and checks BP (< 185/110 mmHg)', textAr: 'التأكد من وجود المريض داخل نافذة 4.5 ساعات وأن الضغط أقل من 185/110', weight: 2, critical: true },
-          { id: 'n7', textEn: 'Screens for contraindications (prior ICH, recent surgery/trauma, anticoagulant use, bleeding)', textAr: 'مراجعة موانع الإذابة (نزيف سابق بالمخ، جراحة حديثة، تناول أدوية سيولة)', weight: 2, critical: true }
+        stageTitleEn: '2. Surgical & Red Flag Exclusion (استبعاد الطوارئ الجراحية)',
+        patientSay: 'الأم: الحفاضة ناشفة من 6 ساعات، والطفل صاحي بس متضايق وبيشرب المية بلهفة. ومقياس Capillary refill ثانيتين.',
+        systemAsk: 'قبل تشخيص نزلة معوية بسيطة مع جفاف متوسط (Some/Moderate Dehydration)، ما العلامات الخطيرة التي تستبعدها؟',
+        clinicalNote: 'Rule out Bilious (green) vomiting (obstruction), bloody/currant-jelly stool (Intussusception), high fever/neck stiffness.',
+        options: [
+          {
+            text: 'أسأل هل القيء لونه أخضر (Bilious)، أو البراز مدمم disertai نوبات صراخ متقطعة (Intussusception)، وهل توجد تشنجات',
+            correct: true,
+            feedback: '✅ رائع! استبعاد الانغلاف المعوي والانسداد في طفل يقيء نقطة ذهبية في أوسكي الأطفال.'
+          },
+          {
+            text: 'لا داعي للسؤال عن لون القيء أو البراز',
+            correct: false,
+            feedback: '❌ خطأ: القيء الأخضر في الرضيع طارئة جراحية حتى يثبت العكس.'
+          }
         ]
       },
       {
-        categoryEn: '4. Reperfusion Therapy & Stroke Unit Care (العلاج والرعاية بوحدة السكتة)',
+        stageTitleEn: '3. Rehydration Plan B (خطة الإرواء للجفاف المتوسط)',
+        patientSay: 'الأم: لا يا دكتور مفيش دم ولا قيء أخضر.',
+        systemAsk: 'الطفل يعاني من جفاف متوسط (Moderate Dehydration) وقادر على الشرب. ما هي خطة العلاج القياسية (WHO Plan B)؟',
+        clinicalNote: 'Oral Rehydration Solution (ORS) 75 ml/kg over 4 hours in small frequent sips + Zinc supplementation + Continue breastfeeding, avoid antidiarrheals/routine antibiotics.',
+        options: [
+          {
+            text: 'إعطاء محلول معالجة الجفاف بالفم (ORS) بجرعة 75 مل/كجم على مدار 4 ساعات بكميات صغيرة متكررة، مع استمرار الرضاعة الطبيعية وإعطاء الزنك، وعدم إعطاء أدوية إيقاف الإسهال',
+            correct: true,
+            feedback: '✅ إجابة نموذجية! محلول الجفاف (75 ml/kg over 4h) مع الزنك واستمرار الرضاعة هو البروتوكول القياسي.'
+          },
+          {
+            text: 'إيقاف الرضاعة الطبيعية تماماً وإعطاء مضاد حيوي ودواء لإيقاف حركة الأمعاء (Loperamide)',
+            correct: false,
+            feedback: '❌ خطأ خطير: يمنع منعاً باتاً إعطاء مثبطات حركة الأمعاء للرضع، ولا توقف الرضاعة الطبيعية.'
+          }
+        ]
+      }
+    ],
+    checklist: [
+      {
+        categoryEn: '1. تقييم درجة الجفاف واستبعاد الخطورة (Dehydration & Red Flags)',
         items: [
-          { id: 'n8', textEn: 'Counsels family on benefits/risks and initiates IV Alteplase (0.9 mg/kg, max 90mg)', textAr: 'شرح الفوائد والمخاطر للأسرة وبدء إعطاء IV Alteplase بالجرعة القياسية', weight: 2, critical: true },
-          { id: 'n9', textEn: 'Withholds antiplatelets/anticoagulants for 24h post-rtPA & orders NPO until dysphagia screen', textAr: 'منع الأسبرين لمدة 24 ساعة بعد المذيب وإبقاء المريض صائماً لحين تقييم البلع', weight: 2, critical: false }
+          { id: 'p1', textEn: 'Assesses urine output (wet diapers), sunken eyes, fontanelle, tears, skin turgor & CRT', textAr: 'تقييم كمية البول، العيون، اليافوخ، الدموع، مرونة الجلد، وزمن امتلاء الشعيرات', weight: 2, critical: true },
+          { id: 'p2', textEn: 'Excludes red flags: bilious vomiting, bloody stool (intussusception) & lethargy', textAr: 'استبعاد القيء الأخضر، البراز المدمم (الانغلاف المعوي)، والخمول الشديد', weight: 2, critical: true }
+        ]
+      },
+      {
+        categoryEn: '2. خطة الإرواء وتثقيف الأم (Rehydration Plan & Counseling)',
+        items: [
+          { id: 'p3', textEn: 'Prescribes ORS (75 ml/kg over 4 hours) + oral Zinc & continues breastfeeding', textAr: 'وصف محلول معالجة الجفاف (75 مل/كجم خلال 4 ساعات) مع الزنك واستمرار الرضاعة', weight: 2, critical: true },
+          { id: 'p4', textEn: 'Avoids antimotility drugs & educates mother on return warning signs', textAr: 'تجنب مثبطات الإسهال وتوعية الأم بعلامات الخطورة التي تستدعي العودة للطوارئ', weight: 1, critical: false }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'case-obgyn-preeclampsia',
+    specialty: 'obgyn',
+    stationNumber: 6,
+    stationDurationMinutes: 8,
+    difficultyAr: 'طوارئ التوليد',
+    titleAr: 'تسمم الحمل الشديد (Severe Pre-eclampsia)',
+    titleEn: 'Severe Pre-eclampsia - Assessment & Seizure Prophylaxis',
+    stationTypeAr: 'تقييم وتدبير طارئ في التوليد',
+    candidateInstructionsAr: 'سيدة حامل في الأسبوع 34 حضرت للطوارئ تشكو من صداع شديد وزغللة في العين، وضغط الدم 170/115. المطلوب: تقييم علامات تسمم الحمل الشديد وبدء بروتوكول حماية الأم والجنين.',
+    patientProfile: {
+      name: 'منى إبراهيم',
+      age: '29 سنة (G1P0 - 34 أسبوعاً)',
+      chiefComplaint: 'صداع شديد وزغللة بالعين مع ارتفاع ضغط الدم 170/115'
+    },
+    vitals: {
+      bp: '170/115',
+      hr: '92 bpm',
+      rr: '18 /min',
+      temp: '37.0°C',
+      spo2: '98%'
+    },
+    redFlags: [
+      'أعراض ما قبل التشنج (Imminent Eclampsia): صداع جبهي شديد، زغللة/وميض بالعين، ألم بأعلى البطن (Epigastric/RUQ pain)، وفرط المنعكسات (Hyperreflexia/Clonus)',
+      'تأخير إعطاء سلفات المغنيسيوم (Magnesium Sulfate) للوقاية من تشنجات الحمل (Eclampsia)',
+      'إعطاء مدرات البول أو مثبطات ACE/ARBs للحامل، أو خفض الضغط بسرعة مفرطة تضر تروية المشيمة'
+    ],
+    clinicalPearls: 'في محطة تسمم الحمل الشديد (Severe Pre-eclampsia): الدواء الأول لمنع التشنجات هو Magnesium Sulfate (جرعة تحميل 4g IV ثم 1g/hr مع مراقبة التنفس والمنعكسات والبول)، مع خافض ضغط آمن مثل Labetalol أو Hydralazine أو Nifedipine.',
+    steps: [
+      {
+        stageTitleEn: '1. Imminent Eclampsia Symptoms & Signs (علامات التسمم الشديد)',
+        patientSay: 'حاسّة بصداع هيفجر راسي يا دكتور، وبشوف فلاشات نور قدام عيني، وبطني من فوق بتوجعني.',
+        systemAsk: 'ضغط المريضة 170/115 في الأسبوع 34. ما هي الأسئلة والفحوصات السريرية لتقييم خطورة الحالة؟',
+        clinicalNote: 'Check headache, visual scotoma, epigastric/RUQ pain (liver capsule stretch/HELLP), fetal movements, patellar reflexes & clonus.',
+        options: [
+          {
+            text: 'أسأل عن حركة الجنين وألم أعلى البطن (RUQ/Epigastric)، وأفحص المنعكسات العصبية (Hyperreflexia & Ankle Clonus) والتورم وفحص قاع العين ونبض الجنين',
+            correct: true,
+            feedback: '✅ ممتاز! ألم أعلى البطن مع الصداع والزغللة والـ Clonus هي علامات Imminent Eclampsia.'
+          },
+          {
+            text: 'أعطها مسكن باراسيتامول للصداع وأطلب منها الراحة في المنزل',
+            correct: false,
+            feedback: '❌ خطأ قاتل: المريضة على وشك الدخول في تشنجات تسمم الحمل (Eclampsia) أو نزيف بالمخ.'
+          }
+        ]
+      },
+      {
+        stageTitleEn: '2. Seizure Prophylaxis & BP Control (منع التشنجات وضبط الضغط)',
+        patientSay: 'الممتحن: فحص البول أظهر زلال +3، ويوجد Hyperreflexia. ما هو تدخلك الدوائي الفوري؟',
+        systemAsk: 'ما الدواء الأساسي لمنع التشنجات وما الدواء الآمن لخفض ضغط الدم الحاد؟',
+        clinicalNote: 'Magnesium Sulfate (4g IV loading dose over 15-20 min, then 1g/hr infusion) + Antihypertensive (IV Labetalol, IV Hydralazine, or Oral Nifedipine).',
+        options: [
+          {
+            text: 'إعطاء Magnesium Sulfate (4g IV loading ثم 1g/hr) للوقاية من التشنجات، مع خافض ضغط آمن (Labetalol أو Nifedipine) للوصول بالضغط تحت 160/110 تدريجياً',
+            correct: true,
+            feedback: '✅ إجابة قياسية! سلفات المغنيسيوم هي خط الدفاع الأول لمنع تشنجات الـ Eclampsia.'
+          },
+          {
+            text: 'إعطاء عقار ACE Inhibitor مع ديازيبام كخط أول',
+            correct: false,
+            feedback: '❌ خطأ: مثبطات ACE ممنوعة في الحمل، وسلفات المغنيسيوم تتفوق على الديازيبام في منع التشنجات.'
+          }
+        ]
+      },
+      {
+        stageTitleEn: '3. HELLP Workup, Monitoring & Delivery Plan (المتابعة وخطة الولادة)',
+        patientSay: 'الممتحن: بدأت إعطاء سلفات المغنيسيوم. كيف تراقب المريضة من التسمم بالمغنيسيوم وما الفحوصات المطلوبة؟',
+        systemAsk: 'ما هي علامات مراقبة المغنيسيوم (MgSO4 Toxicity) وما الترياق المضاد؟',
+        clinicalNote: 'Monitor Patellar Reflex, Respiratory Rate (>12/min), Urine Output (>30ml/hr). Antidote: 10% Calcium Gluconate 10ml IV. Labs: CBC (platelets), LFTs, Creatinine (HELLP screen) + CTG.',
+        options: [
+          {
+            text: 'أراقب منعكس الركبة، معدل التنفس، وكمية البول بالقسطرة (مع تجهيز الترياق Calcium Gluconate)، وأطلب CBC ووظائف كبد وكلى (لاستبعاد HELLP) مع CTG للجنين وتحضير قرار الولادة بعد استقرار الأم',
+            correct: true,
+            feedback: '✅ إجابة متكاملة! مراقبة التنفس والمنعكسات والبول وتجهيز Calcium Gluconate تضمن لك الدرجة النهائية.'
+          },
+          {
+            text: 'لا يحتاج المغنيسيوم لأي مراقبة سريرية',
+            correct: false,
+            feedback: '❌ خطأ: زيادة المغنيسيوم قد تسبب توقف التنفس وتستلزم مراقبة لصيقة.'
+          }
+        ]
+      }
+    ],
+    checklist: [
+      {
+        categoryEn: '1. تقييم علامات تسمم الحمل الشديد (Severe Pre-eclampsia Assessment)',
+        items: [
+          { id: 'o1', textEn: 'Assesses headache, visual disturbance, epigastric pain, fetal movement & Clonus', textAr: 'تقييم الصداع، الزغللة، ألم أعلى البطن، حركة الجنين، وفحص المنعكسات (Clonus)', weight: 2, critical: true },
+          { id: 'o2', textEn: 'Orders urine protein, CBC (platelets), LFTs, Creatinine (HELLP) & fetal CTG', textAr: 'طلب زلال البول، الصفائح، إنزيمات الكبد والكلى (لاستبعاد HELLP) وتخطيط نبض الجنين', weight: 2, critical: false }
+        ]
+      },
+      {
+        categoryEn: '2. الوقاية من التشنجات وضبط الضغط (MgSO4 & BP Control)',
+        items: [
+          { id: 'o3', textEn: 'Initiates IV Magnesium Sulfate loading + maintenance & monitors reflexes/RR/urine (Calcium Gluconate ready)', textAr: 'إعطاء سلفات المغنيسيوم ومراقبة التنفس والمنعكسات والبول مع تجهيز الترياق Calcium Gluconate', weight: 2, critical: true },
+          { id: 'o4', textEn: 'Administers safe antihypertensive (Labetalol / Hydralazine / Nifedipine) & plans stabilization before delivery', textAr: 'إعطاء خافض ضغط آمن وتثبيت حالة الأم قبل قرار إنهاء الحمل', weight: 2, critical: true }
         ]
       }
     ]
