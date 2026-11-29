@@ -1,512 +1,240 @@
 /**
- * OSCE Clinical Steps - Clean Mobile-First Application Engine
- * Tailored for Medical Interns (أطباء الامتياز) & Investors Demo
+ * المدرب الإكلينيكي التفاعلي - OSCE Clinical Steps
+ * واجهة مبسطة ومباشرة 100% لطبيب الامتياز:
+ * 1. اختيار الحالة من القائمة العلوية البسيطة
+ * 2. التدريب خطوة بخطوة (حوار المريض -> سؤال المحطة -> اختيار القرار السريري)
+ * 3. ظهور التقييم والتحليل الإكلينيكي والخطوات القياسية فقط بعد إتمام الحالة!
  */
 
 (function () {
-  const STORAGE_KEYS = {
-    SCORE: 'osce_intern_score_v2',
-    CHECKLIST_PROGRESS: 'osce_intern_checklist_v2'
-  };
+  const SCORE_KEY = 'osce_clinical_trainer_score_v3';
+  const cases = window.DEFAULT_OSCE_CASES || [];
 
-  let allCases = window.DEFAULT_OSCE_CASES || [];
-  let activeSpecialty = 'all';
-  let activeCase = null;
-  let simStepIdx = 0;
-  let checklistState = {};
-  let briefExpanded = false;
-
-  // Timer State
-  let timerSecondsRemaining = 8 * 60;
-  let timerDefaultSeconds = 8 * 60;
-  let timerInterval = null;
-  let timerRunning = false;
+  let currentCaseIdx = 0;
+  let stepIdx = 0;
+  let firstTryCorrectCount = 0;
+  let currentStepHadMistake = false;
 
   // DOM Elements
-  const elSpecialtyFilters = document.getElementById('specialty-filters');
-  const elStationsList = document.getElementById('stations-list');
-  const elCasesDrawer = document.getElementById('cases-drawer');
-  const elPickerStationTag = document.getElementById('picker-station-tag');
-  const elPickerCaseTitle = document.getElementById('picker-case-title');
-  const elGlobalScore = document.getElementById('global-score-val');
-
-  // Patient Brief & Vitals
-  const elTitleAr = document.getElementById('active-title-ar');
-  const elPatientProfile = document.getElementById('active-patient-profile');
-  const elVitalsGrid = document.getElementById('active-vitals-grid');
-  const elInstructionsAr = document.getElementById('active-instructions-ar');
-  const elDoorNoteBox = document.getElementById('door-note-box');
-  const elBriefToggleText = document.getElementById('brief-toggle-text');
-
-  // Simulator Elements
-  const elChatDisplay = document.getElementById('cln-chat-display');
-  const elActionsPanel = document.getElementById('cln-actions-panel');
-  const elSimStepLabel = document.getElementById('sim-step-label');
-  const elSimProgressFill = document.getElementById('sim-progress-fill');
-
-  // Checklist Elements
-  const elChecklistContainer = document.getElementById('checklist-container');
-  const elChecklistPercentCircle = document.getElementById('checklist-percent-circle');
-  const elChecklistPointsText = document.getElementById('checklist-points-text');
-  const elChecklistPassStatus = document.getElementById('checklist-pass-status');
-
-  // Pearls Elements
-  const elRedFlagsList = document.getElementById('active-red-flags-list');
-  const elClinicalPearls = document.getElementById('active-clinical-pearls');
-  const elStepsRoadmap = document.getElementById('active-steps-roadmap');
-
-  // Timer Elements
-  const elTimerBox = document.getElementById('station-timer-box');
-  const elTimerDisplay = document.getElementById('timer-display');
-  const elBtnTimerToggle = document.getElementById('btn-timer-toggle');
-  const elBtnTimerReset = document.getElementById('btn-timer-reset');
+  const elScore = document.getElementById('cln-user-score');
+  const elProgressText = document.getElementById('cln-progress-text');
+  const elProgressFill = document.getElementById('cln-progress-fill');
+  const elSelectedName = document.getElementById('cln-selected-name');
+  const elTrigger = document.getElementById('cln-main-trigger');
+  const elMenu = document.getElementById('cln-main-menu');
+  const elPatientBar = document.getElementById('cln-patient-bar');
+  const elChat = document.getElementById('cln-chat-display');
+  const elPanel = document.getElementById('cln-actions-panel');
 
   function init() {
-    loadPersistedData();
-    renderSpecialtyPills();
-    bindEvents();
+    // Load saved score
+    const saved = parseInt(localStorage.getItem(SCORE_KEY) || '0', 10);
+    elScore.textContent = isNaN(saved) ? 0 : saved;
 
-    if (allCases.length > 0) {
-      selectCase(allCases[0].id);
+    buildCasesMenu();
+    bindDropdownEvents();
+
+    if (cases.length > 0) {
+      startCase(0);
     }
   }
 
-  function loadPersistedData() {
-    const savedScore = parseInt(localStorage.getItem(STORAGE_KEYS.SCORE) || '0', 10);
-    elGlobalScore.textContent = isNaN(savedScore) ? 0 : savedScore;
-
-    try {
-      const savedChk = localStorage.getItem(STORAGE_KEYS.CHECKLIST_PROGRESS);
-      if (savedChk) checklistState = JSON.parse(savedChk);
-    } catch (e) {
-      checklistState = {};
-    }
+  function addPoints(pts) {
+    const cur = parseInt(elScore.textContent || '0', 10) || 0;
+    const next = cur + pts;
+    elScore.textContent = next;
+    localStorage.setItem(SCORE_KEY, String(next));
   }
 
-  function updateGlobalScore(delta) {
-    const current = parseInt(elGlobalScore.textContent || '0', 10) || 0;
-    const next = current + delta;
-    elGlobalScore.textContent = next;
-    localStorage.setItem(STORAGE_KEYS.SCORE, String(next));
-  }
-
-  // Render Horizontal Specialty Pills
-  function renderSpecialtyPills() {
-    elSpecialtyFilters.innerHTML = '';
-    (window.OSCE_SPECIALTIES || []).forEach((sp) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `sp-pill ${sp.id === activeSpecialty ? 'active' : ''}`;
-      btn.innerHTML = `<span>${sp.icon}</span><span>${sp.nameAr}</span>`;
-      btn.addEventListener('click', () => {
-        activeSpecialty = sp.id;
-        renderSpecialtyPills();
-        const matching = getFilteredCases();
-        if (matching.length > 0) {
-          // Immediately load the first case of that specialty for instant UX
-          selectCase(matching[0].id);
-        }
-      });
-      elSpecialtyFilters.appendChild(btn);
-    });
-  }
-
-  function getFilteredCases() {
-    if (activeSpecialty === 'all') return allCases;
-    return allCases.filter((c) => c.specialty === activeSpecialty);
-  }
-
-  function renderCasesDrawerList() {
-    const list = getFilteredCases();
-    elStationsList.innerHTML = '';
-
-    list.forEach((c) => {
-      const spObj = (window.OSCE_SPECIALTIES || []).find((s) => s.id === c.specialty);
+  function buildCasesMenu() {
+    elMenu.innerHTML = '';
+    cases.forEach((c, idx) => {
       const item = document.createElement('div');
-      item.className = `drawer-case-item ${activeCase && activeCase.id === c.id ? 'active' : ''}`;
+      item.className = 'cln-option-item';
+      item.setAttribute('data-idx', idx);
       item.innerHTML = `
-        <div>
-          <div class="drawer-case-title-ar">${spObj ? spObj.icon : '🩺'} ${escapeHtml(c.titleAr)}</div>
-          <div class="drawer-case-title-en">${escapeHtml(c.titleEn || '')}</div>
-        </div>
-        <span class="drawer-case-badge">محطة ${c.stationNumber}</span>
+        <span>📖 الحالة ${idx + 1}: ${escapeHtml(c.titleAr)}</span>
+        <span class="cln-opt-tag">${escapeHtml(c.difficultyAr || '')}</span>
       `;
       item.addEventListener('click', () => {
-        selectCase(c.id);
-        elCasesDrawer.classList.remove('open');
+        elMenu.classList.remove('open');
+        startCase(idx);
       });
-      elStationsList.appendChild(item);
+      elMenu.appendChild(item);
     });
   }
 
-  function selectCase(caseId) {
-    const found = allCases.find((c) => c.id === caseId);
-    if (!found) return;
-    activeCase = found;
+  function bindDropdownEvents() {
+    elTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      elMenu.classList.toggle('open');
+    });
+    document.addEventListener('click', () => {
+      elMenu.classList.remove('open');
+    });
+  }
 
-    // Update Top Picker Button
-    elPickerStationTag.textContent = `محطة ${found.stationNumber || 1}`;
-    elPickerCaseTitle.textContent = found.titleAr;
+  function startCase(idx) {
+    if (!cases[idx]) return;
+    currentCaseIdx = idx;
+    const activeCase = cases[idx];
 
-    // Update Patient Brief Card
-    elTitleAr.textContent = found.titleAr;
-    const p = found.patientProfile || {};
-    elPatientProfile.textContent = `${p.name || 'مريض'} • ${p.age || ''} • ${p.chiefComplaint || ''}`;
-    elInstructionsAr.textContent = `📋 سيناريو المحطة: ${found.candidateInstructionsAr || ''}`;
+    stepIdx = 0;
+    firstTryCorrectCount = 0;
+    currentStepHadMistake = false;
 
-    // Update Compact Vitals Strip
-    const v = found.vitals || { bp: '120/80', hr: '80 bpm', rr: '16/m', temp: '37.0°C', spo2: '98%' };
-    elVitalsGrid.innerHTML = `
-      <div class="v-box">
-        <span class="v-lbl">HR</span>
-        <span class="v-val v-hr">♥ ${escapeHtml(v.hr)}</span>
-      </div>
-      <div class="v-box">
-        <span class="v-lbl">BP</span>
-        <span class="v-val v-bp">${escapeHtml(v.bp)}</span>
-      </div>
-      <div class="v-box">
-        <span class="v-lbl">SpO2</span>
-        <span class="v-val v-spo2">${escapeHtml(v.spo2)}</span>
-      </div>
-      <div class="v-box">
-        <span class="v-lbl">Temp / RR</span>
-        <span class="v-val v-temp">${escapeHtml(v.temp)}</span>
+    // Update Dropdown Header
+    elSelectedName.textContent = `الحالة ${idx + 1}: ${activeCase.titleAr}`;
+    document.querySelectorAll('.cln-option-item').forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
+    });
+
+    // Update Compact Patient Bar
+    const p = activeCase.patientProfile || {};
+    const v = activeCase.vitals || {};
+    elPatientBar.innerHTML = `
+      <div class="patient-summary-text">👤 ${escapeHtml(p.name || 'المريض')} (${escapeHtml(p.age || '')}) — ${escapeHtml(p.chiefComplaint || '')}</div>
+      <div class="vitals-badges">
+        <span class="v-pill">BP ${escapeHtml(v.bp || '120/80')}</span>
+        <span class="v-pill">HR ${escapeHtml(v.hr || '80')}</span>
+        <span class="v-pill">SpO2 ${escapeHtml(v.spo2 || '98%')}</span>
       </div>
     `;
 
-    // Reset Timer
-    timerDefaultSeconds = (found.stationDurationMinutes || 8) * 60;
-    resetTimer();
-
-    // Render Views
-    renderCasesDrawerList();
-    startInteractiveSimulator();
-    renderChecklistView();
-    renderPearlsView();
+    elChat.innerHTML = '';
+    elPanel.innerHTML = '';
+    renderCurrentStep();
   }
 
-  /* ==========================================================================
-     VIEW 1: INTERACTIVE CLINICAL SIMULATOR
-     ========================================================================== */
-  function startInteractiveSimulator() {
-    if (!activeCase) return;
-    simStepIdx = 0;
-    elChatDisplay.innerHTML = '';
-    elActionsPanel.innerHTML = '';
-    renderCurrentSimulatorStep();
-  }
-
-  function appendChatBubble(htmlContent, type) {
+  function appendBubble(html, type) {
     const div = document.createElement('div');
     div.className = `cln-msg-bubble bubble-${type}`;
-    div.innerHTML = htmlContent;
-    elChatDisplay.appendChild(div);
-    elChatDisplay.scrollTop = elChatDisplay.scrollHeight;
+    div.innerHTML = html;
+    elChat.appendChild(div);
+    elChat.scrollTop = elChat.scrollHeight;
   }
 
-  function renderCurrentSimulatorStep() {
-    if (!activeCase || !Array.isArray(activeCase.steps)) return;
-    const steps = activeCase.steps;
+  function renderCurrentStep() {
+    const activeCase = cases[currentCaseIdx];
+    const steps = activeCase.steps || [];
     const total = steps.length;
-    elActionsPanel.innerHTML = '';
 
-    if (simStepIdx >= total) {
-      elSimStepLabel.textContent = `✅ اكتملت المحطة (${total} / ${total})`;
-      elSimProgressFill.style.width = '100%';
-      appendChatBubble(
-        `🎊 <strong>أحسنت يا دكتور! أتممت خطوات المحطة بنجاح.</strong><br/>اضغط على تبويب <strong>"✅ تقييم الأوسكي"</strong> بالأعلى لمراجعة قائمة التقييم، أو اختر محطة أخرى.`,
-        'system'
-      );
+    elPanel.innerHTML = '';
+
+    // Check if all steps are finished -> Show Post-Test Assessment & OSCE Summary!
+    if (stepIdx >= total) {
+      elProgressText.textContent = `اكتملت الحالة (${total}/${total})`;
+      elProgressFill.style.width = '100%';
+      renderPostCaseReport(activeCase);
       return;
     }
 
-    const current = steps[simStepIdx];
-    const progressPct = Math.round(((simStepIdx + 1) / total) * 100);
-    elSimStepLabel.textContent = `الخطوة ${simStepIdx + 1} من ${total}`;
-    elSimProgressFill.style.width = `${progressPct}%`;
+    currentStepHadMistake = false;
+    const current = steps[stepIdx];
+    elProgressText.textContent = `الخطوة ${stepIdx + 1} من ${total}`;
+    elProgressFill.style.width = `${Math.round(((stepIdx + 1) / total) * 100)}%`;
 
-    if (current.stageTitleEn) {
-      appendChatBubble(escapeHtml(current.stageTitleEn), 'stage');
-    }
+    // 1. Patient speaks
+    appendBubble(`👤 <b>المريض:</b> ${escapeHtml(current.patientSay)}`, 'patient');
 
-    appendChatBubble(`👤 <strong>المريض:</strong> ${escapeHtml(current.patientSay)}`, 'patient');
-
+    // 2. System asks & options appear
     setTimeout(() => {
-      const noteHtml = current.clinicalNote
-        ? `<div class="bubble-clinical-note">💡 ${escapeHtml(current.clinicalNote)}</div>`
-        : '';
-      appendChatBubble(`🩺 <strong>القرار المطلوب:</strong> ${escapeHtml(current.systemAsk)}${noteHtml}`, 'system');
+      appendBubble(`🩺 <b>الخطوة المطلوبة (${stepIdx + 1}/${total}):</b><br>${escapeHtml(current.systemAsk)}`, 'system');
+
+      const promptLbl = document.createElement('div');
+      promptLbl.className = 'options-prompt-label';
+      promptLbl.textContent = 'اختر القرار الإكلينيكي الصحيح:';
+      elPanel.appendChild(promptLbl);
 
       const letters = ['أ', 'ب', 'ج', 'د'];
-      (current.options || []).forEach((opt, idx) => {
+      (current.options || []).forEach((opt, i) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'cln-answer-btn';
         btn.innerHTML = `
-          <span class="cln-btn-icon">${letters[idx] || '•'}</span>
+          <span class="cln-btn-icon">${letters[i] || '•'}</span>
           <span>${escapeHtml(opt.text)}</span>
         `;
+
         btn.addEventListener('click', () => {
-          elActionsPanel.innerHTML = '';
+          elPanel.innerHTML = '';
           if (opt.correct) {
-            appendChatBubble(`${escapeHtml(opt.feedback)}`, 'correct');
-            updateGlobalScore(10);
-            simStepIdx++;
-            setTimeout(renderCurrentSimulatorStep, 900);
+            appendBubble(`${escapeHtml(opt.feedback)}`, 'correct');
+            if (!currentStepHadMistake) {
+              firstTryCorrectCount++;
+            }
+            addPoints(10);
+            stepIdx++;
+            setTimeout(renderCurrentStep, 1200);
           } else {
-            appendChatBubble(`${escapeHtml(opt.feedback)}`, 'wrong');
-            setTimeout(renderCurrentSimulatorStep, 1500);
+            currentStepHadMistake = true;
+            appendBubble(`${escapeHtml(opt.feedback)}`, 'wrong');
+            setTimeout(renderCurrentStep, 2000);
           }
         });
-        elActionsPanel.appendChild(btn);
-      });
-    }, 250);
-  }
 
-  /* ==========================================================================
-     VIEW 2: OSCE EXAMINER CHECKLIST
-     ========================================================================== */
-  function renderChecklistView() {
-    if (!activeCase) return;
-    const categories = activeCase.checklist || [];
-    const caseState = checklistState[activeCase.id] || {};
-
-    elChecklistContainer.innerHTML = '';
-
-    categories.forEach((cat) => {
-      const block = document.createElement('div');
-      block.className = 'checklist-category-block';
-
-      const header = document.createElement('div');
-      header.className = 'checklist-cat-header';
-      header.textContent = cat.categoryEn;
-      block.appendChild(header);
-
-      (cat.items || []).forEach((item) => {
-        const status = caseState[item.id] || null;
-        const row = document.createElement('div');
-        row.className = `checklist-item-row ${status ? 'state-' + status : ''}`;
-
-        const critHtml = item.critical ? `<span class="critical-tag">★ خطوة حرجة</span>` : '';
-
-        row.innerHTML = `
-          <div>
-            <div class="chk-text-ar">${critHtml}${escapeHtml(item.textAr || '')}</div>
-            <div class="chk-text-en">${escapeHtml(item.textEn)}</div>
-          </div>
-          <div class="chk-grade-btns">
-            <button type="button" class="btn-grade ${status === 'done' ? 'active-done' : ''}" data-grade="done">✔ أتقن</button>
-            <button type="button" class="btn-grade ${status === 'partial' ? 'active-partial' : ''}" data-grade="partial">◐ جزئي</button>
-            <button type="button" class="btn-grade ${status === 'missed' ? 'active-missed' : ''}" data-grade="missed">✕ لم يفعل</button>
-          </div>
-        `;
-
-        row.querySelectorAll('.btn-grade').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const g = btn.getAttribute('data-grade');
-            if (!checklistState[activeCase.id]) checklistState[activeCase.id] = {};
-            checklistState[activeCase.id][item.id] = g;
-            localStorage.setItem(STORAGE_KEYS.CHECKLIST_PROGRESS, JSON.stringify(checklistState));
-            renderChecklistView();
-          });
-        });
-
-        block.appendChild(row);
+        elPanel.appendChild(btn);
       });
 
-      elChecklistContainer.appendChild(block);
-    });
-
-    updateChecklistSummaryScore(categories, caseState);
+      elChat.scrollTop = elChat.scrollHeight;
+    }, 350);
   }
 
-  function updateChecklistSummaryScore(categories, caseState) {
-    let earnedPoints = 0;
-    let maxPoints = 0;
-    let gradedItems = 0;
-    let totalItems = 0;
-    let missedCritical = 0;
+  // Shown ONLY AFTER finishing the case test
+  function renderPostCaseReport(activeCase) {
+    const totalSteps = (activeCase.steps || []).length || 1;
+    const accuracyPct = Math.round((firstTryCorrectCount / totalSteps) * 100);
 
-    categories.forEach((cat) => {
-      (cat.items || []).forEach((item) => {
-        const w = item.weight || 1;
-        maxPoints += w;
-        totalItems++;
-        const st = caseState[item.id];
-        if (st === 'done') {
-          earnedPoints += w;
-          gradedItems++;
-        } else if (st === 'partial') {
-          earnedPoints += w * 0.5;
-          gradedItems++;
-        } else if (st === 'missed') {
-          gradedItems++;
-          if (item.critical) missedCritical++;
-        }
+    // Flatten OSCE checklist items for clean summary review
+    const checklistItems = [];
+    (activeCase.checklist || []).forEach((cat) => {
+      (cat.items || []).forEach((it) => {
+        checklistItems.push(it);
       });
     });
 
-    const pct = maxPoints > 0 ? Math.round((earnedPoints / maxPoints) * 100) : 0;
-    elChecklistPercentCircle.textContent = `${pct}%`;
-    elChecklistPointsText.textContent = `${earnedPoints} من ${maxPoints} درجة (${gradedItems}/${totalItems} خطوات)`;
+    const checklistHtml = checklistItems
+      .map((it) => `<li>✔ ${escapeHtml(it.textAr)} <br><small style="color:#64748b; direction:ltr; display:inline-block;">${escapeHtml(it.textEn)}</small></li>`)
+      .join('');
 
-    if (gradedItems === 0) {
-      elChecklistPassStatus.textContent = 'قيّم خطواتك في المحطة';
-      elChecklistPassStatus.style.color = '#0f172a';
-    } else if (missedCritical > 0) {
-      elChecklistPassStatus.textContent = `⚠️ تنبيه: أغفلت (${missedCritical}) خطوة حرجة!`;
-      elChecklistPassStatus.style.color = '#b91c1c';
-    } else if (pct >= 75) {
-      elChecklistPassStatus.textContent = '✅ ناجح بتفوق (Clear Pass)';
-      elChecklistPassStatus.style.color = '#065f46';
-    } else {
-      elChecklistPassStatus.textContent = '🟡 يحتاج مراجعة بعض الخطوات';
-      elChecklistPassStatus.style.color = '#92400e';
-    }
-  }
+    const redFlagsHtml = (activeCase.redFlags || [])
+      .map((rf) => `<li>⚠️ ${escapeHtml(rf)}</li>`)
+      .join('');
 
-  /* ==========================================================================
-     VIEW 3: RED FLAGS & GOLDEN PEARLS
-     ========================================================================== */
-  function renderPearlsView() {
-    if (!activeCase) return;
-    elClinicalPearls.textContent = activeCase.clinicalPearls || '';
+    const reportDiv = document.createElement('div');
+    reportDiv.className = 'final-report-card';
+    reportDiv.innerHTML = `
+      <div class="report-header">
+        <div class="report-title">🎊 نتيجة وتقييم الحالة الإكلينيكية</div>
+        <div class="report-score-pill">الدقة من أول محاولة: ${accuracyPct}%</div>
+      </div>
 
-    elRedFlagsList.innerHTML = '';
-    (activeCase.redFlags || []).forEach((f) => {
-      const li = document.createElement('li');
-      li.textContent = f;
-      elRedFlagsList.appendChild(li);
-    });
+      <div class="report-section-title">💡 الخلاصة الذهبية للامتحان (Clinical Pearl):</div>
+      <div class="report-pearl-box">${escapeHtml(activeCase.clinicalPearls || '')}</div>
 
-    elStepsRoadmap.innerHTML = '';
-    (activeCase.steps || []).forEach((st, i) => {
-      const correctOpt = (st.options || []).find((o) => o.correct);
-      const div = document.createElement('div');
-      div.className = 'roadmap-item';
-      div.innerHTML = `
-        <div style="color:#0284c7; font-weight:800;">${escapeHtml(st.stageTitleEn || 'خطوة ' + (i + 1))}</div>
-        <div style="font-weight:700; color:#334155; margin-top:3px;">✔ ${escapeHtml(correctOpt ? correctOpt.text : '')}</div>
-      `;
-      elStepsRoadmap.appendChild(div);
-    });
-  }
+      <div class="report-section-title">✅ قائمة خطوات الأوسكي القياسية التي تدربت عليها (OSCE Checklist):</div>
+      <ul class="report-checklist">${checklistHtml}</ul>
 
-  /* ==========================================================================
-     COMPACT TIMER
-     ========================================================================== */
-  function formatTime(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  }
+      <div class="report-section-title">🚨 أخطاء قاتلة يجب تجنبها في هذه الحالة (Red Flags):</div>
+      <ul class="report-redflags">${redFlagsHtml}</ul>
+    `;
 
-  function updateTimerUI() {
-    elTimerDisplay.textContent = formatTime(timerSecondsRemaining);
-    elTimerBox.classList.remove('timer-warning', 'timer-danger');
-    if (timerSecondsRemaining <= 60 && timerSecondsRemaining > 0) {
-      elTimerBox.classList.add('timer-danger');
-    } else if (timerSecondsRemaining <= 120 && timerSecondsRemaining > 60) {
-      elTimerBox.classList.add('timer-warning');
-    }
-  }
+    elChat.appendChild(reportDiv);
+    elChat.scrollTop = elChat.scrollHeight;
 
-  function toggleTimer() {
-    if (timerRunning) {
-      clearInterval(timerInterval);
-      timerRunning = false;
-      elBtnTimerToggle.textContent = '▶';
-    } else {
-      if (timerSecondsRemaining <= 0) timerSecondsRemaining = timerDefaultSeconds;
-      timerRunning = true;
-      elBtnTimerToggle.textContent = '⏸';
-      timerInterval = setInterval(() => {
-        if (timerSecondsRemaining > 0) {
-          timerSecondsRemaining--;
-          updateTimerUI();
-        } else {
-          clearInterval(timerInterval);
-          timerRunning = false;
-          elBtnTimerToggle.textContent = '▶';
-        }
-      }, 1000);
-    }
-  }
+    // Footer actions: Retry or Next Case
+    const nextIdx = (currentCaseIdx + 1) % cases.length;
+    const nextCaseTitle = cases[nextIdx] ? cases[nextIdx].titleAr : 'الحالة التالية';
 
-  function resetTimer() {
-    clearInterval(timerInterval);
-    timerRunning = false;
-    timerSecondsRemaining = timerDefaultSeconds;
-    elBtnTimerToggle.textContent = '▶';
-    updateTimerUI();
-  }
+    elPanel.innerHTML = `
+      <div class="post-actions-row">
+        <button type="button" class="btn-next-case" id="btn-go-next">⬅️ الحالة التالية: ${escapeHtml(nextCaseTitle)}</button>
+        <button type="button" class="btn-retry-case" id="btn-go-retry">🔄 إعادة تدريب الحالة</button>
+      </div>
+    `;
 
-  /* ==========================================================================
-     EVENTS
-     ========================================================================== */
-  function bindEvents() {
-    // Open / Close Station Drawer
-    document.getElementById('btn-open-case-drawer').addEventListener('click', () => {
-      renderCasesDrawerList();
-      elCasesDrawer.classList.add('open');
-    });
-    document.getElementById('btn-close-case-drawer').addEventListener('click', () => {
-      elCasesDrawer.classList.remove('open');
-    });
-    elCasesDrawer.addEventListener('click', (e) => {
-      if (e.target === elCasesDrawer) elCasesDrawer.classList.remove('open');
-    });
-
-    // Toggle Patient Door Details
-    document.getElementById('btn-toggle-brief').addEventListener('click', () => {
-      briefExpanded = !briefExpanded;
-      if (briefExpanded) {
-        elDoorNoteBox.classList.remove('collapsed');
-        elBriefToggleText.textContent = 'إخفاء ▴';
-      } else {
-        elDoorNoteBox.classList.add('collapsed');
-        elBriefToggleText.textContent = 'السيناريو ▾';
-      }
-    });
-
-    // Segmented Mode Tabs
-    document.querySelectorAll('.seg-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const mode = tab.getAttribute('data-mode');
-        document.querySelectorAll('.seg-tab').forEach((t) => t.classList.remove('active'));
-        tab.classList.add('active');
-
-        document.querySelectorAll('.mode-view').forEach((v) => v.classList.remove('active'));
-        const target = document.getElementById(`view-${mode}`);
-        if (target) target.classList.add('active');
-      });
-    });
-
-    // Simulator Restart
-    document.getElementById('btn-restart-sim').addEventListener('click', startInteractiveSimulator);
-
-    // Checklist Bulk Actions
-    document.getElementById('btn-mark-all-done').addEventListener('click', () => {
-      if (!activeCase) return;
-      if (!checklistState[activeCase.id]) checklistState[activeCase.id] = {};
-      (activeCase.checklist || []).forEach((c) =>
-        (c.items || []).forEach((it) => (checklistState[activeCase.id][it.id] = 'done'))
-      );
-      localStorage.setItem(STORAGE_KEYS.CHECKLIST_PROGRESS, JSON.stringify(checklistState));
-      renderChecklistView();
-    });
-
-    document.getElementById('btn-reset-checklist').addEventListener('click', () => {
-      if (!activeCase) return;
-      delete checklistState[activeCase.id];
-      localStorage.setItem(STORAGE_KEYS.CHECKLIST_PROGRESS, JSON.stringify(checklistState));
-      renderChecklistView();
-    });
-
-    // Timer
-    elBtnTimerToggle.addEventListener('click', toggleTimer);
-    elBtnTimerReset.addEventListener('click', resetTimer);
+    document.getElementById('btn-go-next').addEventListener('click', () => startCase(nextIdx));
+    document.getElementById('btn-go-retry').addEventListener('click', () => startCase(currentCaseIdx));
   }
 
   function escapeHtml(str) {

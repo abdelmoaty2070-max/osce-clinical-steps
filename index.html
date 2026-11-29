@@ -3,175 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OSCE Clinical Steps | رفيق طبيب الامتياز</title>
-  <meta name="description" content="التطبيق التدريبي التفاعلي لمحطات الأوسكي والطوارئ الإكلينيكية لأطباء الامتياز وطلاب الطب" />
+  <title>المدرب الإكلينيكي التفاعلي | OSCE Clinical Steps</title>
+  <meta name="description" content="تدريب عملي مبسط خطوة بخطوة على الحالات الإكلينيكية ومحطات الأوسكي لأطباء الامتياز" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <!-- Sleek Compact Top Header (Mobile-First, No Clutter) -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-icon">🩺</div>
-        <div class="brand-text">
-          <span class="brand-name">OSCE Steps</span>
-          <span class="brand-sub">رفيق طبيب الامتياز</span>
-        </div>
+
+  <div class="cln-wrapper">
+    <!-- Top Header: Exact clean layout inspired by original Clinical Trainer -->
+    <header class="cln-top-header">
+      <div class="cln-header-title">🩺 المدرب الإكلينيكي التفاعلي</div>
+      <div class="cln-header-subtitle">تدريب عملي خطوة بخطوة لأطباء الامتياز (OSCE Clinical Steps)</div>
+
+      <div class="cln-info-row">
+        <div class="cln-badge">🏆 نقاطك: <span id="cln-user-score">0</span></div>
+        <div class="cln-badge" id="cln-progress-text">الخطوة 1 من 5</div>
       </div>
 
-      <div class="topbar-widgets">
-        <!-- Compact Interactive Timer Pill -->
-        <div class="timer-pill" id="station-timer-box">
-          <button type="button" class="timer-play-btn" id="btn-timer-toggle" title="بدء / إيقاف المؤقت">▶</button>
-          <span class="timer-time" id="timer-display">08:00</span>
-          <button type="button" class="timer-reset-btn" id="btn-timer-reset" title="إعادة ضبط">↺</button>
-        </div>
-
-        <!-- Score Badge -->
-        <div class="score-badge" title="نقاطك الإكلينيكية">
-          <span>🏆</span>
-          <strong id="global-score-val">0</strong>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Sticky Horizontal Specialties & Case Selector Bar -->
-  <nav class="nav-strip">
-    <div class="nav-strip-inner">
-      <!-- Horizontal Scrollable Specialty Pills -->
-      <div class="specialty-scroll" id="specialty-filters"></div>
-
-      <!-- Clean Case Selector Dropdown Button -->
-      <div class="case-selector-row">
-        <button type="button" class="case-picker-btn" id="btn-open-case-drawer">
-          <div class="picker-right">
-            <span class="picker-station-tag" id="picker-station-tag">محطة 1</span>
-            <span class="picker-case-title" id="picker-case-title">جاري التحميل...</span>
-          </div>
-          <span class="picker-chevron">تغيير المحطة ▾</span>
+      <!-- Simple Direct Case Dropdown -->
+      <div class="cln-select-box">
+        <button type="button" class="cln-select-trigger" id="cln-main-trigger">
+          <span id="cln-selected-name">اختر الحالة التدريبية...</span>
+          <span class="cln-arrow">▼</span>
         </button>
+        <div class="cln-options-menu" id="cln-main-menu"></div>
       </div>
-    </div>
-  </nav>
+    </header>
 
-  <!-- Slide-Down / Modal Station Selector Drawer -->
-  <div class="cases-drawer-backdrop" id="cases-drawer">
-    <div class="cases-drawer-sheet">
-      <div class="drawer-header">
-        <h3>اختر المحطة الإكلينيكية (OSCE Stations)</h3>
-        <button type="button" class="btn-close-drawer" id="btn-close-case-drawer">✕</button>
-      </div>
-      <div class="drawer-list" id="stations-list"></div>
+    <!-- Patient Vitals Mini Strip (Simple, Clear, No Clutter) -->
+    <div class="cln-patient-bar" id="cln-patient-bar"></div>
+
+    <!-- Step Progress Line -->
+    <div class="cln-progress-track">
+      <div class="cln-progress-fill" id="cln-progress-fill" style="width: 20%;"></div>
     </div>
+
+    <!-- Main Interactive Conversation & Training Area -->
+    <div class="cln-chat-area" id="cln-chat-display"></div>
+
+    <!-- Answer Choices Footer (Or Post-Case Final Report after completion) -->
+    <div class="cln-footer-options" id="cln-actions-panel"></div>
   </div>
-
-  <!-- Main Single-Column Focused App Shell -->
-  <main class="main-shell">
-    <!-- Patient Brief & Bedside Vitals Card (Compact & Scannable) -->
-    <section class="patient-brief-card">
-      <div class="brief-top">
-        <div class="patient-ident">
-          <span class="avatar-circle">👤</span>
-          <div>
-            <h1 class="case-main-title" id="active-title-ar">ألم الصدر الحاد</h1>
-            <div class="patient-meta-line" id="active-patient-profile"></div>
-          </div>
-        </div>
-        <button type="button" class="btn-toggle-brief" id="btn-toggle-brief">
-          <span id="brief-toggle-text">التفاصيل ▴</span>
-        </button>
-      </div>
-
-      <!-- Compact Vitals Strip (Always Visible like a real monitor) -->
-      <div class="vitals-strip" id="active-vitals-grid"></div>
-
-      <!-- Collapsible Door Instructions -->
-      <div class="door-note-collapsible" id="door-note-box">
-        <div class="door-note-text" id="active-instructions-ar"></div>
-      </div>
-    </section>
-
-    <!-- Segmented Mode Switcher (Clean 3-Tab Pill Control) -->
-    <div class="segmented-tabs" role="tablist">
-      <button type="button" class="seg-tab active" data-mode="simulator">
-        <span>💬</span>
-        <span>المحاكاة</span>
-      </button>
-      <button type="button" class="seg-tab" data-mode="checklist">
-        <span>✅</span>
-        <span>تقييم الأوسكي</span>
-      </button>
-      <button type="button" class="seg-tab" data-mode="pearls">
-        <span>🚨</span>
-        <span>الخلاصة</span>
-      </button>
-    </div>
-
-    <!-- VIEW 1: Interactive Clinical Simulator -->
-    <section class="mode-view active" id="view-simulator">
-      <div class="sim-card">
-        <div class="sim-header">
-          <div class="sim-step-badge" id="sim-step-label">الخطوة 1 من 5</div>
-          <button type="button" class="btn-restart" id="btn-restart-sim">🔄 إعادة المحطة</button>
-        </div>
-        <div class="sim-progress-bar">
-          <div class="sim-progress-fill" id="sim-progress-fill" style="width: 20%"></div>
-        </div>
-
-        <!-- Chat & Clinical Scenario Stream -->
-        <div class="chat-stream" id="cln-chat-display"></div>
-
-        <!-- Options Panel -->
-        <div class="options-panel" id="cln-actions-panel"></div>
-      </div>
-    </section>
-
-    <!-- VIEW 2: OSCE Examiner Checklist -->
-    <section class="mode-view" id="view-checklist">
-      <div class="checklist-card">
-        <div class="chk-score-banner">
-          <div class="chk-score-right">
-            <div class="chk-ring" id="checklist-percent-circle">0%</div>
-            <div>
-              <div class="chk-banner-title" id="checklist-pass-status">قيّم خطواتك في المحطة</div>
-              <div class="chk-banner-sub" id="checklist-points-text">0 / 0 درجة</div>
-            </div>
-          </div>
-          <div class="chk-banner-actions">
-            <button type="button" class="btn-chk-action" id="btn-mark-all-done">✔ إتقان الكل</button>
-            <button type="button" class="btn-chk-reset" id="btn-reset-checklist">↺</button>
-          </div>
-        </div>
-
-        <div id="checklist-container"></div>
-      </div>
-    </section>
-
-    <!-- VIEW 3: Red Flags & Golden Pearls -->
-    <section class="mode-view" id="view-pearls">
-      <div class="pearls-stack">
-        <div class="info-card pearl-highlight">
-          <div class="info-card-title">💡 الخلاصة الذهبية لطبيب الامتياز (Clinical Pearl)</div>
-          <p id="active-clinical-pearls"></p>
-        </div>
-
-        <div class="info-card redflag-card">
-          <div class="info-card-title">🚨 علامات الخطورة والأخطاء القاتلة (Red Flags)</div>
-          <ul class="red-flags-list" id="active-red-flags-list"></ul>
-        </div>
-
-        <div class="info-card roadmap-card">
-          <div class="info-card-title">📑 خريطة الخطوات الصحيحة للمحطة (Quick Steps)</div>
-          <div class="roadmap-list" id="active-steps-roadmap"></div>
-        </div>
-      </div>
-    </section>
-  </main>
 
   <script src="/cases-data.js"></script>
   <script src="/app.js"></script>
