@@ -1,0 +1,17 @@
+{
+  "name": "osce-clinical-steps",
+  "version": "1.0.0",
+  "description": "Bilingual Interactive OSCE Clinical Steps Simulator & Examiner Checklist Platform",
+  "private": false,
+  "scripts": {
+    "start": "npx serve .",
+    "build": "echo 'Static PWA ready for Vercel deployment'"
+  },
+  "keywords": [
+    "osce",
+    "medical-education",
+    "clinical-steps",
+    "clinical-simulator",
+    "medical-students"
+  ]
+}

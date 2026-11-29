@@ -1,0 +1,11 @@
+{
+  "name": "OSCE Clinical Steps | المدرب الإكلينيكي للأوسكي",
+  "short_name": "OSCE Steps",
+  "description": "Interactive OSCE Clinical Simulator & Standard Examiner Checklists",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "lang": "ar",
+  "dir": "rtl"
+}
