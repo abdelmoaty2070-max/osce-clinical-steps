@@ -3,50 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>المدرب الإكلينيكي التفاعلي | OSCE Clinical Steps</title>
-  <meta name="description" content="تدريب عملي مبسط خطوة بخطوة على الحالات الإكلينيكية ومحطات الأوسكي لأطباء الامتياز" />
+  <title>OSCE Clinical Steps | المدرب الإكلينيكي التفاعلي</title>
+  <meta name="description" content="منصة التدريب الإكلينيكي التفاعلي لمحطات الأوسكي والطوارئ الطبية لأطباء الامتياز" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Inter:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-
-  <div class="cln-wrapper">
-    <!-- Top Header: Exact clean layout inspired by original Clinical Trainer -->
-    <header class="cln-top-header">
-      <div class="cln-header-title">🩺 المدرب الإكلينيكي التفاعلي</div>
-      <div class="cln-header-subtitle">تدريب عملي خطوة بخطوة لأطباء الامتياز (OSCE Clinical Steps)</div>
-
-      <div class="cln-info-row">
-        <div class="cln-badge">🏆 نقاطك: <span id="cln-user-score">0</span></div>
-        <div class="cln-badge" id="cln-progress-text">الخطوة 1 من 5</div>
+  <div class="app-shell">
+    <!-- Premium Medical Header -->
+    <header class="hero-header">
+      <div class="header-top-bar">
+        <div class="brand-group">
+          <div class="brand-emblem">🩺</div>
+          <div>
+            <h1 class="brand-title">OSCE Clinical Steps</h1>
+            <p class="brand-tagline">محاكاة القرار الإكلينيكي لطبيب الامتياز</p>
+          </div>
+        </div>
+        <div class="points-chip" title="نقاطك الإكلينيكية">
+          <span class="trophy-icon">🏆</span>
+          <span id="cln-user-score">0</span>
+          <span class="pts-lbl">نقطة</span>
+        </div>
       </div>
 
-      <!-- Simple Direct Case Dropdown -->
-      <div class="cln-select-box">
-        <button type="button" class="cln-select-trigger" id="cln-main-trigger">
-          <span id="cln-selected-name">اختر الحالة التدريبية...</span>
-          <span class="cln-arrow">▼</span>
+      <!-- Sleek Case Selector Pill -->
+      <div class="case-selector-wrap">
+        <button type="button" class="case-trigger-btn" id="cln-main-trigger">
+          <div class="trigger-right">
+            <span class="case-live-dot"></span>
+            <span class="trigger-text" id="cln-selected-name">اختر الحالة الإكلينيكية...</span>
+          </div>
+          <span class="trigger-badge">تغيير الحالة ▾</span>
         </button>
-        <div class="cln-options-menu" id="cln-main-menu"></div>
+        <div class="case-dropdown-menu" id="cln-main-menu"></div>
       </div>
     </header>
 
-    <!-- Patient Vitals Mini Strip (Simple, Clear, No Clutter) -->
-    <div class="cln-patient-bar" id="cln-patient-bar"></div>
+    <!-- Live Patient Vitals Monitor Card -->
+    <section class="vitals-monitor-bar" id="cln-patient-bar"></section>
 
-    <!-- Step Progress Line -->
-    <div class="cln-progress-track">
-      <div class="cln-progress-fill" id="cln-progress-fill" style="width: 20%;"></div>
+    <!-- Segmented Step Progress Indicator -->
+    <div class="steps-progress-area">
+      <div class="steps-meta-row">
+        <span class="step-stage-pill" id="cln-stage-pill">المرحلة الإكلينيكية</span>
+        <span class="step-counter-text" id="cln-progress-text">الخطوة 1 من 5</span>
+      </div>
+      <div class="segmented-dots" id="cln-step-dots"></div>
     </div>
 
-    <!-- Main Interactive Conversation & Training Area -->
-    <div class="cln-chat-area" id="cln-chat-display"></div>
-
-    <!-- Answer Choices Footer (Or Post-Case Final Report after completion) -->
-    <div class="cln-footer-options" id="cln-actions-panel"></div>
+    <!-- Main Interactive Clinical Stage (Replaces dull old chat area!) -->
+    <main class="clinical-stage" id="cln-stage-container"></main>
   </div>
 
   <script src="/cases-data.js"></script>
