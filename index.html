@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OSCE Clinical Steps | المدرب الإكلينيكي التفاعلي</title>
-  <meta name="description" content="منصة التدريب الإكلينيكي التفاعلي لمحطات الأوسكي والطوارئ الطبية لأطباء الامتياز" />
+  <title>OSCE Clinical Steps | 100 حالة طوارئ وأوسكي لطبيب الامتياز</title>
+  <meta name="description" content="رفيق طبيب الامتياز في شيفت الطوارئ والأوسكي - 100 حالة إكلينيكية تفاعلية بروشتات امتيازولوجي العملية" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,50 +13,175 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Premium Medical Header -->
+    <!-- Premium Compact Medical Header -->
     <header class="hero-header">
       <div class="header-top-bar">
         <div class="brand-group">
           <div class="brand-emblem">🩺</div>
           <div>
-            <h1 class="brand-title">OSCE Clinical Steps</h1>
-            <p class="brand-tagline">محاكاة القرار الإكلينيكي لطبيب الامتياز</p>
+            <div class="brand-title-row">
+              <h1 class="brand-title">OSCE Clinical Steps</h1>
+              <span class="cases-100-pill">100 حالة</span>
+            </div>
+            <p class="brand-tagline" id="header-welcome-sub">رفيق طبيب الامتياز في الطوارئ والأوسكي</p>
           </div>
         </div>
-        <div class="points-chip" title="نقاطك الإكلينيكية">
-          <span class="trophy-icon">🏆</span>
-          <span id="cln-user-score">0</span>
-          <span class="pts-lbl">نقطة</span>
+
+        <div class="header-actions-group">
+          <button type="button" class="referral-gift-btn" id="btn-open-account" title="حسابي والمكافآت المجانية">
+            <span>🎁</span>
+            <span id="account-btn-label">شهرين مجاناً</span>
+          </button>
+          <div class="points-chip" title="نقاطك الإكلينيكية">
+            <span>🏆</span>
+            <span id="cln-user-score">0</span>
+          </div>
         </div>
       </div>
 
-      <!-- Sleek Case Selector Pill -->
-      <div class="case-selector-wrap">
-        <button type="button" class="case-trigger-btn" id="cln-main-trigger">
+      <!-- 3-Second Emergency Case Finder Trigger + Instant Quick Rx Button -->
+      <div class="finder-action-row">
+        <button type="button" class="case-trigger-btn" id="btn-open-finder">
           <div class="trigger-right">
             <span class="case-live-dot"></span>
-            <span class="trigger-text" id="cln-selected-name">اختر الحالة الإكلينيكية...</span>
+            <span class="trigger-text" id="cln-selected-name">اختر الحالة أو ابحث في 100 طارئة...</span>
           </div>
-          <span class="trigger-badge">تغيير الحالة ▾</span>
+          <span class="trigger-badge">🔍 بحث الـ 100 حالة</span>
         </button>
-        <div class="case-dropdown-menu" id="cln-main-menu"></div>
+
+        <button type="button" class="quick-rx-btn" id="btn-quick-rx" title="الروشتة السريعة لطبيب الطوارئ المستعجل">
+          <span>⚡</span>
+          <span>الروشتة فوراً</span>
+        </button>
       </div>
     </header>
 
-    <!-- Live Patient Vitals Monitor Card -->
+    <!-- Live Patient Vitals Monitor Bar -->
     <section class="vitals-monitor-bar" id="cln-patient-bar"></section>
 
     <!-- Segmented Step Progress Indicator -->
     <div class="steps-progress-area">
       <div class="steps-meta-row">
         <span class="step-stage-pill" id="cln-stage-pill">المرحلة الإكلينيكية</span>
-        <span class="step-counter-text" id="cln-progress-text">الخطوة 1 من 5</span>
+        <span class="step-counter-text" id="cln-progress-text">الخطوة 1</span>
       </div>
       <div class="segmented-dots" id="cln-step-dots"></div>
     </div>
 
-    <!-- Main Interactive Clinical Stage (Replaces dull old chat area!) -->
+    <!-- Main Interactive Clinical Stage -->
     <main class="clinical-stage" id="cln-stage-container"></main>
+  </div>
+
+  <!-- MODAL 1: 3-Second Smart ER Case Finder (100 Cases Organized Cleanly) -->
+  <div class="modal-overlay" id="finder-modal" aria-hidden="true">
+    <div class="sheet-panel finder-sheet">
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title">🔎 استدعاء سريع من 100 حالة طوارئ</h2>
+          <p class="sheet-sub">ابحث بالشكوى أو المرض أو الدواء في 3 ثوانٍ وسط زحام الشيفت</p>
+        </div>
+        <button type="button" class="btn-close-sheet" id="btn-close-finder">✕</button>
+      </div>
+
+      <!-- Instant Search Input -->
+      <div class="finder-search-bar">
+        <input type="search" id="finder-search-input" placeholder="اكتب الشكوى أو التشخيص (مثال: ضغط، عضة كلب، DKA، نزيف، ربو، مغص)..." autocomplete="off" />
+      </div>
+
+      <!-- Dual Mode Filter Switch: By ER Complaint vs By Specialty Rotation -->
+      <div class="finder-mode-switch">
+        <button type="button" class="fmode-btn active" id="fmode-complaint">⚡ حسب شكوى الاستقبال</button>
+        <button type="button" class="fmode-btn" id="fmode-specialty">🏥 حسب تخصص الروتيشن</button>
+      </div>
+
+      <!-- Horizontal Filter Chips -->
+      <div class="finder-chips-scroll" id="finder-chips-bar"></div>
+
+      <!-- Filtered Count & Cases List -->
+      <div class="finder-count-bar">
+        <span id="finder-results-count">عرض 100 حالة</span>
+        <span id="finder-rotation-hint" class="rotation-priority-tag"></span>
+      </div>
+      <div class="finder-cases-list" id="finder-cases-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Instant ER Quick Rx Sheet (For Busy Doctors in ER Shift) -->
+  <div class="modal-overlay" id="quick-rx-modal" aria-hidden="true">
+    <div class="sheet-panel rx-modal-sheet">
+      <div class="sheet-header rx-sheet-header">
+        <div>
+          <span class="er-flash-tag">⚡ تذكرة الاستقبال السريعة — أسلوب امتيازولوجي</span>
+          <h2 class="sheet-title" id="qrx-title">الروشتة الفورية</h2>
+        </div>
+        <button type="button" class="btn-close-sheet" id="btn-close-qrx">✕</button>
+      </div>
+      <div class="sheet-body" id="qrx-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Frictionless Intern Registration + Viral Anti-Fraud Affiliate Hub -->
+  <div class="modal-overlay" id="account-modal" aria-hidden="true">
+    <div class="sheet-panel account-sheet">
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title" id="acc-modal-title">👨‍⚕️ بوابة طبيب الامتياز والمكافآت</h2>
+          <p class="sheet-sub" id="acc-modal-sub">اشتراك مجاني بالكامل لأطباء الامتياز في الفترة التأسيسية</p>
+        </div>
+        <button type="button" class="btn-close-sheet" id="btn-close-account">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <!-- Registration View (Shown when not logged in) -->
+        <form id="intern-reg-form" class="reg-form-box">
+          <div class="free-launch-banner">
+            <strong>🎉 مجاناً 100% لأطباء الامتياز!</strong>
+            <p>سجّل في 10 ثوانٍ لفتح الـ 100 حالة كاملة، ترتيب الطوارئ حسب روتيشن امتيازك، وتفعيل رابط دعوة الزملاء للحصول على <b>شهرين PRO مجاناً</b>!</p>
+          </div>
+
+          <div id="referral-detected-badge" class="ref-detected-pill" style="display:none;"></div>
+
+          <div class="input-group">
+            <label for="reg-name">الاسم (دكتور / دكتورة)</label>
+            <input type="text" id="reg-name" required placeholder="مثال: د. أحمد محمد" />
+          </div>
+
+          <div class="input-row-2">
+            <div class="input-group">
+              <label for="reg-phone">رقم الموبايل (واتساب)</label>
+              <input type="tel" id="reg-phone" dir="ltr" required placeholder="01012345678" />
+            </div>
+            <div class="input-group">
+              <label for="reg-email">البريد الإلكتروني</label>
+              <input type="email" id="reg-email" dir="ltr" required placeholder="doctor@email.com" />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="reg-specialty">تخصص / روتيشن الامتياز الحالي (لترتيب الحالات لك)</label>
+            <select id="reg-specialty"></select>
+          </div>
+
+          <div class="input-group">
+            <label for="reg-ref-code">كود دعوة زميل (اختياري)</label>
+            <input type="text" id="reg-ref-code" dir="ltr" placeholder="مثال: DR-8F2A1" />
+          </div>
+
+          <div id="reg-error-msg" class="form-error-msg"></div>
+
+          <button type="submit" class="btn-submit-reg" id="btn-submit-reg">
+            🚀 تفعيل الحساب المجاني وفتح الـ 100 حالة
+          </button>
+          <p class="login-hint-note">مسجل من قبل؟ فقط أدخل نفس الإيميل أو رقم الموبايل وسيفتح حسابك ونقاطك فوراً.</p>
+        </form>
+
+        <!-- Affiliate & Profile Dashboard View (Shown when logged in) -->
+        <div id="intern-dashboard-view" style="display:none;"></div>
+
+        <!-- Live Platform Traction Strip (Investor Proof) -->
+        <div class="investor-stats-strip" id="platform-stats-strip"></div>
+      </div>
+    </div>
   </div>
 
   <script src="/cases-data.js"></script>
