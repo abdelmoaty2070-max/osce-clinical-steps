@@ -27,16 +27,34 @@
           </div>
         </div>
 
-        <div class="header-actions-group">
-          <button type="button" class="referral-gift-btn" id="btn-open-account" title="حسابي والمكافآت المجانية">
-            <span>🎁</span>
-            <span id="account-btn-label">شهرين مجاناً</span>
-          </button>
-          <div class="points-chip" title="نقاطك الإكلينيكية">
-            <span>🏆</span>
-            <span id="cln-user-score">0</span>
-          </div>
+        <div class="points-chip" title="نقاطك الإكلينيكية">
+          <span>🏆</span>
+          <span id="cln-user-score">0</span>
         </div>
+      </div>
+
+      <!-- Prominent Auth / Doctor Account Bar (Impossible to miss!) -->
+      <div class="auth-header-bar" id="guest-auth-bar">
+        <button type="button" class="btn-header-signup" id="btn-header-signup">
+          <span>👨‍⚕️</span>
+          <span>تسجيل طبيب جديد (Sign Up مجاناً)</span>
+        </button>
+        <button type="button" class="btn-header-signin" id="btn-header-signin">
+          <span>🔑</span>
+          <span>تسجيل دخول (Sign In)</span>
+        </button>
+      </div>
+
+      <!-- Logged-In Doctor Bar (Shown when signed in) -->
+      <div class="logged-doctor-bar" id="logged-doctor-bar" style="display:none;">
+        <div class="doc-bar-info">
+          <span class="doc-online-dot"></span>
+          <span id="logged-doc-name">د. طبيب امتياز</span>
+        </div>
+        <button type="button" class="referral-gift-btn" id="btn-open-account">
+          <span>🎁</span>
+          <span id="account-btn-label">لوحة الأفلييت (شهرين مجاناً)</span>
+        </button>
       </div>
 
       <!-- 3-Second Emergency Case Finder Trigger + Instant Quick Rx Button -->
@@ -46,7 +64,7 @@
             <span class="case-live-dot"></span>
             <span class="trigger-text" id="cln-selected-name">اختر الحالة أو ابحث في 100 طارئة...</span>
           </div>
-          <span class="trigger-badge">🔍 بحث الـ 100 حالة</span>
+          <span class="trigger-badge">🔍 الـ 100 حالة</span>
         </button>
 
         <button type="button" class="quick-rx-btn" id="btn-quick-rx" title="الروشتة السريعة لطبيب الطوارئ المستعجل">
@@ -83,21 +101,17 @@
         <button type="button" class="btn-close-sheet" id="btn-close-finder">✕</button>
       </div>
 
-      <!-- Instant Search Input -->
       <div class="finder-search-bar">
         <input type="search" id="finder-search-input" placeholder="اكتب الشكوى أو التشخيص (مثال: ضغط، عضة كلب، DKA، نزيف، ربو، مغص)..." autocomplete="off" />
       </div>
 
-      <!-- Dual Mode Filter Switch: By ER Complaint vs By Specialty Rotation -->
       <div class="finder-mode-switch">
         <button type="button" class="fmode-btn active" id="fmode-complaint">⚡ حسب شكوى الاستقبال</button>
         <button type="button" class="fmode-btn" id="fmode-specialty">🏥 حسب تخصص الروتيشن</button>
       </div>
 
-      <!-- Horizontal Filter Chips -->
       <div class="finder-chips-scroll" id="finder-chips-bar"></div>
 
-      <!-- Filtered Count & Cases List -->
       <div class="finder-count-bar">
         <span id="finder-results-count">عرض 100 حالة</span>
         <span id="finder-rotation-hint" class="rotation-priority-tag"></span>
@@ -106,7 +120,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: Instant ER Quick Rx Sheet (For Busy Doctors in ER Shift) -->
+  <!-- MODAL 2: Instant ER Quick Rx Sheet -->
   <div class="modal-overlay" id="quick-rx-modal" aria-hidden="true">
     <div class="sheet-panel rx-modal-sheet">
       <div class="sheet-header rx-sheet-header">
@@ -120,65 +134,101 @@
     </div>
   </div>
 
-  <!-- MODAL 3: Frictionless Intern Registration + Viral Anti-Fraud Affiliate Hub -->
+  <!-- MODAL 3: Sign Up, Sign In & Viral Affiliate Dashboard -->
   <div class="modal-overlay" id="account-modal" aria-hidden="true">
     <div class="sheet-panel account-sheet">
       <div class="sheet-header">
         <div>
-          <h2 class="sheet-title" id="acc-modal-title">👨‍⚕️ بوابة طبيب الامتياز والمكافآت</h2>
-          <p class="sheet-sub" id="acc-modal-sub">اشتراك مجاني بالكامل لأطباء الامتياز في الفترة التأسيسية</p>
+          <h2 class="sheet-title" id="acc-modal-title">👨‍⚕️ بوابة أطباء الامتياز</h2>
+          <p class="sheet-sub" id="acc-modal-sub">تسجيل مجاني بالكامل + نظام مكافآت الزملاء</p>
         </div>
         <button type="button" class="btn-close-sheet" id="btn-close-account">✕</button>
       </div>
 
       <div class="sheet-body">
-        <!-- Registration View (Shown when not logged in) -->
+        <!-- Auth Mode Switcher Tabs (Sign Up vs Sign In) -->
+        <div class="auth-tabs-wrap" id="auth-tabs-wrap">
+          <button type="button" class="auth-tab-btn active" id="tab-btn-signup">📝 تسجيل حساب جديد (Sign Up)</button>
+          <button type="button" class="auth-tab-btn" id="tab-btn-signin">🔑 تسجيل الدخول (Sign In)</button>
+        </div>
+
+        <!-- TAB 1: Sign Up Form (New Doctor Registration) -->
         <form id="intern-reg-form" class="reg-form-box">
           <div class="free-launch-banner">
-            <strong>🎉 مجاناً 100% لأطباء الامتياز!</strong>
-            <p>سجّل في 10 ثوانٍ لفتح الـ 100 حالة كاملة، ترتيب الطوارئ حسب روتيشن امتيازك، وتفعيل رابط دعوة الزملاء للحصول على <b>شهرين PRO مجاناً</b>!</p>
+            <strong>🎁 سجّل الآن واحصل على 14 يوماً مجاناً + شهرين هدية!</strong>
+            <p>الحالة الأولى للمعاينة فقط؛ سجّل حسابك الرسمي مجاناً لفتح <b>الـ 100 حالة طوارئ والروشتات السريعة</b>، واحصل على <b>شهرين إضافيين مجاناً</b> عند دعوة 3 زملاء نشطين!</p>
           </div>
 
           <div id="referral-detected-badge" class="ref-detected-pill" style="display:none;"></div>
 
-          <div class="input-group">
-            <label for="reg-name">الاسم (دكتور / دكتورة)</label>
-            <input type="text" id="reg-name" required placeholder="مثال: د. أحمد محمد" />
+          <div class="input-row-2">
+            <div class="input-group">
+              <label for="reg-name">اسم الطبيب الثلاثي *</label>
+              <input type="text" id="reg-name" required placeholder="مثال: د. أحمد محمد علي" />
+            </div>
+            <div class="input-group">
+              <label for="reg-specialty">روتيشن الامتياز الحالي *</label>
+              <select id="reg-specialty"></select>
+            </div>
           </div>
 
           <div class="input-row-2">
             <div class="input-group">
-              <label for="reg-phone">رقم الموبايل (واتساب)</label>
+              <label for="reg-phone">رقم الموبايل (واتساب) *</label>
               <input type="tel" id="reg-phone" dir="ltr" required placeholder="01012345678" />
             </div>
             <div class="input-group">
-              <label for="reg-email">البريد الإلكتروني</label>
+              <label for="reg-email">البريد الإلكتروني *</label>
               <input type="email" id="reg-email" dir="ltr" required placeholder="doctor@email.com" />
             </div>
           </div>
 
-          <div class="input-group">
-            <label for="reg-specialty">تخصص / روتيشن الامتياز الحالي (لترتيب الحالات لك)</label>
-            <select id="reg-specialty"></select>
-          </div>
-
-          <div class="input-group">
-            <label for="reg-ref-code">كود دعوة زميل (اختياري)</label>
-            <input type="text" id="reg-ref-code" dir="ltr" placeholder="مثال: DR-8F2A1" />
+          <div class="input-row-2">
+            <div class="input-group">
+              <label for="reg-password">كلمة المرور (6 أحرف فأكثر) *</label>
+              <input type="password" id="reg-password" dir="ltr" minlength="6" required placeholder="••••••••" />
+            </div>
+            <div class="input-group">
+              <label for="reg-ref-code">كود دعوة زميل (اختياري)</label>
+              <input type="text" id="reg-ref-code" dir="ltr" placeholder="مثال: DR-8F2A1" />
+            </div>
           </div>
 
           <div id="reg-error-msg" class="form-error-msg"></div>
 
           <button type="submit" class="btn-submit-reg" id="btn-submit-reg">
-            🚀 تفعيل الحساب المجاني وفتح الـ 100 حالة
+            🚀 إنشاء الحساب وفتح الـ 100 حالة الآن
           </button>
-          <p class="login-hint-note">مسجل من قبل؟ فقط أدخل نفس الإيميل أو رقم الموبايل وسيفتح حسابك ونقاطك فوراً.</p>
+        </form>
+
+        <!-- TAB 2: Sign In Form (Existing Doctor Quick Login) -->
+        <form id="intern-login-form" class="reg-form-box" style="display:none;">
+          <div class="free-launch-banner">
+            <strong>🔑 تسجيل دخول الأعضاء (Sign In)</strong>
+            <p>أدخل بريدك الإلكتروني أو رقم موبايلك المسجل مع كلمة المرور لفتح حسابك والـ 100 حالة ولوحة الأفلييت.</p>
+          </div>
+
+          <div class="input-group">
+            <label for="login-identifier">البريد الإلكتروني أو رقم الموبايل *</label>
+            <input type="text" id="login-identifier" dir="ltr" required placeholder="doctor@email.com أو 01012345678" />
+          </div>
+
+          <div class="input-group">
+            <label for="login-password">كلمة المرور *</label>
+            <input type="password" id="login-password" dir="ltr" required placeholder="••••••••" />
+          </div>
+
+          <div id="login-error-msg" class="form-error-msg"></div>
+
+          <button type="submit" class="btn-submit-reg" id="btn-submit-login">
+            🔑 دخول إلى حسابي
+          </button>
         </form>
 
         <!-- Affiliate & Profile Dashboard View (Shown when logged in) -->
         <div id="intern-dashboard-view" style="display:none;"></div>
 
-        <!-- Live Platform Traction Strip (Investor Proof) -->
+        <!-- Live Platform Traction Strip -->
         <div class="investor-stats-strip" id="platform-stats-strip"></div>
       </div>
     </div>

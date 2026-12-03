@@ -1,10 +1,12 @@
 /**
- * OSCE Clinical Steps - Production Platform Engine (100 Cases + Supabase Auth & Viral Referral)
- * Features:
- * 1. 100 Distinct ER & OSCE Cases (Emtiazology Practical Drug Prescriptions)
- * 2. 3-Second ER Case Finder (Instant Search + Chief Complaint Triage + Rotation Personalization + Instant Rx)
- * 3. Frictionless Intern Registration (Name, Phone, Email, Specialty) backed by Supabase RPC
- * 4. Anti-Fraud Double-Sided Viral Referral (2 Free Months for 3 Active Doctors / 1 Free Month Tier-2; requires 3 real completed cases + distinct device fingerprint)
+ * OSCE Clinical Steps - Production SaaS Engine (100 Cases + Strict Supabase Auth & Subscription Gating)
+ * Business Logic:
+ * 1. Guest (Unregistered): Can ONLY preview Demo Case #1. Cases #2–#100 & Instant Quick Rx are strictly LOCKED 🔒 behind Sign Up / Sign In!
+ * 2. Registered Intern: Gets a real server-enforced 14-day Trial (`subscription_expires_at` on Supabase).
+ * 3. Viral Anti-Fraud Affiliate Extension:
+ *    - Direct Intern inviting 3 Active Qualified Doctors (>=3 distinct cases completed on separate devices) -> +60 Days (2 Months Free) added on server!
+ *    - Referred Affiliate Intern inviting 3 Active Qualified Doctors -> +30 Days (1 Month Free) added on server!
+ * 4. Expired Subscription (`is_subscription_active === false`): Locks cases & prompts Affiliate Extension or Paid Upgrade!
  */
 
 (function () {
@@ -12,11 +14,11 @@
   const SUPABASE_KEY = 'sb_publishable_UvoQ3sNAynzil8zCNJ_xGQ_R0dpMzd3';
 
   const STORAGE_KEYS = {
-    USER_PROFILE: 'osce_intern_profile_v4',
+    USER_PROFILE: 'osce_intern_saas_user_v5',
     DEVICE_FP: 'osce_device_fp_v4',
     PENDING_REF: 'osce_pending_ref_code_v4',
     LOCAL_SCORE: 'osce_local_score_v4',
-    FREE_TRIAL_DONE: 'osce_free_case_tried_v4'
+    DEMO_CASE_FINISHED: 'osce_demo_case1_done_v5'
   };
 
   const SPECIALTY_AVATARS = {
@@ -33,14 +35,15 @@
   };
 
   const cases = window.DEFAULT_OSCE_CASES || [];
-  let currentUser = null; // Loaded from localStorage & synced with Supabase
+  let currentUser = null;
+  let authTabMode = 'signup'; // 'signup' | 'signin'
   let currentCaseIdx = 0;
   let stepIdx = 0;
   let firstTryCorrectCount = 0;
   let currentStepHadMistake = false;
 
   // Finder Modal State
-  let finderMode = 'complaint'; // 'complaint' | 'specialty'
+  let finderMode = 'complaint';
   let activeChipId = 'all';
   let searchQuery = '';
 
@@ -68,24 +71,32 @@
   const elQrxBody = document.getElementById('qrx-body');
 
   const elAccountModal = document.getElementById('account-modal');
+  const elAuthTabsWrap = document.getElementById('auth-tabs-wrap');
+  const elTabBtnSignup = document.getElementById('tab-btn-signup');
+  const elTabBtnSignin = document.getElementById('tab-btn-signin');
   const elRegForm = document.getElementById('intern-reg-form');
+  const elLoginForm = document.getElementById('intern-login-form');
   const elDashboardView = document.getElementById('intern-dashboard-view');
   const elPlatformStats = document.getElementById('platform-stats-strip');
 
   /* ==========================================================================
-     INITIALIZATION & URL REFERRAL CAPTURE
+     INITIALIZATION & SERVER SESSION REFRESH
      ========================================================================== */
-  function init() {
+  async function init() {
     ensureDeviceFingerprint();
     captureReferralFromUrl();
     populateRotationSelect();
-    loadUserSession();
+    loadUserSessionFromStorage();
     bindGlobalEvents();
 
+    // Refresh live subscription status from Supabase server if logged in
+    if (currentUser && currentUser.id) {
+      refreshServerSession();
+    }
+
     if (cases.length > 0) {
-      // Start with first case matching user's rotation if registered, else Case #0
       let startIdx = 0;
-      if (currentUser && currentUser.specialty_rotation && currentUser.specialty_rotation !== 'all') {
+      if (hasActiveAccess() && currentUser.specialty_rotation && currentUser.specialty_rotation !== 'all') {
         const rotIdx = cases.findIndex((c) => c.specialty === currentUser.specialty_rotation);
         if (rotIdx >= 0) startIdx = rotIdx;
       }
@@ -93,6 +104,10 @@
     }
 
     fetchPlatformStats();
+  }
+
+  function hasActiveAccess() {
+    return Boolean(currentUser && currentUser.id && currentUser.is_subscription_active !== false);
   }
 
   function ensureDeviceFingerprint() {
@@ -126,7 +141,7 @@
       if (refInput) refInput.value = savedRef;
       if (refBadge) {
         refBadge.style.display = 'block';
-        refBadge.textContent = `🎁 تمت دعوتك بواسطة زميلك (كود: ${savedRef}) — سجّل وأكمل 3 حالات لتفعيل مكافأتكما!`;
+        refBadge.textContent = `🎁 تمت دعوتك بواسطة زميلك (كود: ${savedRef}) — سجّل الآن وأكمل 3 حالات لتفعيل المكافأة!`;
       }
     }
   }
@@ -143,11 +158,12 @@
     });
   }
 
-  function loadUserSession() {
+  function loadUserSessionFromStorage() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.USER_PROFILE);
       if (raw) {
-        currentUser = JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.id) currentUser = parsed;
       }
     } catch (e) {
       currentUser = null;
@@ -155,18 +171,51 @@
     syncHeaderWithUser();
   }
 
+  async function refreshServerSession() {
+    if (!currentUser || !currentUser.id) return;
+    try {
+      const data = await callSupabaseRpc('get_intern_dashboard', { p_user_id: currentUser.id });
+      if (data && data.ok && data.user) {
+        currentUser = data.user;
+        localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(currentUser));
+        syncHeaderWithUser();
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.USER_PROFILE);
+        currentUser = null;
+        syncHeaderWithUser();
+      }
+    } catch (e) {}
+  }
+
   function syncHeaderWithUser() {
+    const elGuestBar = document.getElementById('guest-auth-bar');
+    const elLoggedBar = document.getElementById('logged-doctor-bar');
+    const elLoggedDocName = document.getElementById('logged-doc-name');
+
     if (currentUser) {
+      if (elGuestBar) elGuestBar.style.display = 'none';
+      if (elLoggedBar) elLoggedBar.style.display = 'flex';
       elScore.textContent = currentUser.total_points || 0;
+      const daysLeft = currentUser.days_remaining !== undefined ? currentUser.days_remaining : 14;
+      const subText =
+        currentUser.is_subscription_active === false
+          ? '⚠️ انتهت الفترة المجانية'
+          : `⏳ متبقي ${daysLeft} يوم نشط`;
+
+      if (elLoggedDocName) elLoggedDocName.textContent = `${currentUser.full_name} (${subText})`;
+
       const rotObj = (window.INTERN_ROTATIONS || []).find((r) => r.id === currentUser.specialty_rotation);
-      elWelcomeSub.textContent = `أهلاً ${currentUser.full_name} • ${rotObj ? rotObj.label : 'طبيب امتياز'}`;
-      const months = currentUser.free_pro_months_earned || 0;
-      elAccountBtnLabel.textContent = months > 0 ? `رصيدك: ${months} شهر مجاناً` : 'حسابي والأفلييت';
+      elWelcomeSub.textContent = `${rotObj ? rotObj.label : 'طبيب امتياز'} • كودك: ${currentUser.referral_code}`;
+      elAccountBtnLabel.textContent =
+        (currentUser.free_pro_months_earned || 0) > 0
+          ? `🎁 +${currentUser.free_pro_months_earned} شهر مكتسب`
+          : '🎁 اكسب شهرين مجاناً';
     } else {
+      if (elGuestBar) elGuestBar.style.display = 'grid';
+      if (elLoggedBar) elLoggedBar.style.display = 'none';
       const localPts = parseInt(localStorage.getItem(STORAGE_KEYS.LOCAL_SCORE) || '0', 10) || 0;
       elScore.textContent = localPts;
-      elWelcomeSub.textContent = '100 حالة طوارئ وأوسكي مجاناً لأطباء الامتياز';
-      elAccountBtnLabel.textContent = 'شهرين مجاناً';
+      elWelcomeSub.textContent = 'وضع الزائر (معاينة الحالة 1 فقط — سجّل لفتح الـ 100 حالة)';
     }
   }
 
@@ -196,15 +245,15 @@
         elPlatformStats.innerHTML = `
           <div class="istat-box">
             <div class="istat-num">${cases.length}</div>
-            <div class="istat-lbl">حالة طوارئ جاهزة</div>
+            <div class="istat-lbl">حالة طوارئ وأوسكي</div>
           </div>
           <div class="istat-box">
             <div class="istat-num">${data.total_doctors || 0}</div>
-            <div class="istat-lbl">طبيب امتياز مسجل</div>
+            <div class="istat-lbl">طبيب مسجل</div>
           </div>
           <div class="istat-box">
             <div class="istat-num">${data.total_cases_solved || 0}</div>
-            <div class="istat-lbl">حالة تم إتقانها</div>
+            <div class="istat-lbl">حالة مكتملة</div>
           </div>
         `;
       }
@@ -212,7 +261,7 @@
   }
 
   /* ==========================================================================
-     3-SECOND SMART ER CASE FINDER
+     3-SECOND SMART ER CASE FINDER (Shows Lock 🔒 on Cases 2..100 for Guests!)
      ========================================================================== */
   function openFinderModal() {
     renderFinderChips();
@@ -250,14 +299,12 @@
 
     let list = cases.map((c, originalIdx) => ({ c, originalIdx }));
 
-    // Filter by chip
     if (activeChipId !== 'all') {
       list = list.filter(({ c }) =>
         finderMode === 'complaint' ? c.complaintTag === activeChipId : c.specialty === activeChipId
       );
     }
 
-    // Filter by instant search query (Arabic title, English title, complaint, keywords, drugs)
     if (q) {
       list = list.filter(({ c }) => {
         const hay = [
@@ -274,7 +321,6 @@
       });
     }
 
-    // Prioritize intern's current rotation at the top when viewing 'all'
     if (userRot && activeChipId === 'all' && !q) {
       list.sort((a, b) => {
         const aMatch = a.c.specialty === userRot ? 0 : 1;
@@ -283,6 +329,8 @@
       });
       const rotObj = (window.INTERN_ROTATIONS || []).find((r) => r.id === userRot);
       elFinderRotHint.textContent = rotObj ? `✨ مرتبة حسب: ${rotObj.label}` : '';
+    } else if (!currentUser) {
+      elFinderRotHint.textContent = '🔒 سجّل حسابك المجاني لفتح الحالات 2 إلى 100';
     } else {
       elFinderRotHint.textContent = '';
     }
@@ -298,6 +346,7 @@
     const completedSet = new Set(
       currentUser && Array.isArray(currentUser.completed_cases_list) ? currentUser.completed_cases_list : []
     );
+    const unlockedAll = hasActiveAccess();
 
     if (filtered.length === 0) {
       elFinderList.innerHTML = `<div style="text-align:center; padding:28px; color:#64748b; font-weight:700;">لا توجد حالة مطابقة؛ جرّب كلمة أخرى مثل (صدر، سكر، نزيف، أطفال، سموم).</div>`;
@@ -307,24 +356,27 @@
     filtered.forEach(({ c, originalIdx }) => {
       const icon = SPECIALTY_AVATARS[c.specialty] || '🩺';
       const isDone = completedSet.has(c.id);
+      const isLocked = !unlockedAll && originalIdx !== 0;
       const card = document.createElement('div');
       card.className = `fcase-card ${originalIdx === currentCaseIdx ? 'active' : ''} ${isDone ? 'done-case' : ''}`;
 
       const p = c.patientProfile || {};
+      const lockIcon = isLocked ? '🔒 ' : isDone ? '✅ ' : '';
+
       card.innerHTML = `
         <div class="fcase-info">
-          <div class="fcase-title-ar">${isDone ? '✅ ' : ''}${icon} ${originalIdx + 1}. ${escapeHtml(c.titleAr)}</div>
+          <div class="fcase-title-ar">${lockIcon}${icon} ${originalIdx + 1}. ${escapeHtml(c.titleAr)}</div>
           <div class="fcase-sub">${escapeHtml(c.difficultyAr || '')} • ${escapeHtml(p.chiefComplaint || c.titleEn || '')}</div>
         </div>
         <div class="fcase-btns">
-          <button type="button" class="btn-fcase-rx" title="الروشتة الفورية للطوارئ">⚡ روشتة</button>
-          <button type="button" class="btn-fcase-train">تدريب</button>
+          <button type="button" class="btn-fcase-rx">${isLocked ? '🔒 روشتة' : '⚡ روشتة'}</button>
+          <button type="button" class="btn-fcase-train">${isLocked ? '🔒 سجّل للفتح' : 'تدريب'}</button>
         </div>
       `;
 
       const selectToTrain = () => {
         closeFinderModal();
-        attemptSelectCase(originalIdx);
+        attemptSelectCase(originalIdx, false);
       };
 
       card.querySelector('.fcase-info').addEventListener('click', selectToTrain);
@@ -339,13 +391,24 @@
     });
   }
 
-  // Gate: Let guest try 1st case freely; ask for quick free registration when exploring the 100 cases!
+  // STRICT ACCESS CONTROL GATE:
+  // 1. If not logged in -> Only Case #0 (Demo Case 1) is allowed for training preview; Cases #1..#99 & Quick Rx require Sign Up / Sign In!
+  // 2. If logged in, but subscription_expires_at has expired -> Open Account Modal to extend via 3 Active Referrals or Upgrade!
   function attemptSelectCase(idx, openQuickRxImmediately = false) {
-    const triedOne = localStorage.getItem(STORAGE_KEYS.FREE_TRIAL_DONE) === '1';
-    if (!currentUser && triedOne && idx !== currentCaseIdx) {
-      openAccountModal(true);
+    if (!currentUser) {
+      if (idx !== 0 || openQuickRxImmediately) {
+        openAccountModal('signup', '🔒 سجّل حسابك المجاني لفتح الـ 100 حالة والروشتات السريعة!');
+        return;
+      }
+      startCase(0, false);
       return;
     }
+
+    if (currentUser.is_subscription_active === false) {
+      openAccountModal('dashboard', '⚠️ انتهت فترتك المجانية! ادعُ 3 زملاء نشطين لتمديد اشتراكك مجاناً.');
+      return;
+    }
+
     startCase(idx, false);
     if (openQuickRxImmediately) {
       openQuickRxSheet(cases[idx]);
@@ -353,9 +416,18 @@
   }
 
   /* ==========================================================================
-     INSTANT ER QUICK RX SHEET (3-Second Emergency Reference)
+     INSTANT ER QUICK RX SHEET (Requires Registered Active Account!)
      ========================================================================== */
   function openQuickRxSheet(caseObj) {
+    if (!currentUser) {
+      openAccountModal('signup', '🔒 ميزة (⚡ الروشتة الفورية للطوارئ) مخصصة للأطباء المسجلين مجاناً!');
+      return;
+    }
+    if (currentUser.is_subscription_active === false) {
+      openAccountModal('dashboard', '⚠️ انتهت فترتك المجانية — مدّد اشتراكك عبر دعوة 3 زملاء نشطين!');
+      return;
+    }
+
     const target = caseObj || cases[currentCaseIdx];
     if (!target) return;
 
@@ -374,7 +446,7 @@
       <ul class="post-list red-list">${flagsList}</ul>
 
       <button type="button" class="btn-primary-action" style="width:100%; margin-top:16px;" id="btn-start-train-from-rx">
-        🩺 ابدأ التدريب التفاعلي على خطوات هذه الحالة (+نقاط)
+        🩺 ابدأ التدريب التفاعلي على خطوات هذه الحالة (+نقاط وتفعيل)
       </button>
     `;
 
@@ -408,7 +480,8 @@
     firstTryCorrectCount = 0;
     currentStepHadMistake = false;
 
-    elSelectedName.textContent = `${idx + 1}. ${activeCase.titleAr}`;
+    const demoPrefix = !currentUser && idx === 0 ? '[معاينة مجانية] ' : '';
+    elSelectedName.textContent = `${demoPrefix}${idx + 1}. ${activeCase.titleAr}`;
     renderPatientVitalsMonitor(activeCase);
     renderCurrentStep();
 
@@ -476,7 +549,7 @@
     const total = steps.length;
 
     if (stepIdx >= total) {
-      localStorage.setItem(STORAGE_KEYS.FREE_TRIAL_DONE, '1');
+      if (currentCaseIdx === 0) localStorage.setItem(STORAGE_KEYS.DEMO_CASE_FINISHED, '1');
       elStagePill.textContent = '✅ التقييم والروشتة النهائية';
       elProgressText.textContent = `مكتمل (${total}/${total})`;
       renderProgressDots(total, total, true);
@@ -630,9 +703,9 @@
 
     const guestPromptHtml = !currentUser
       ? `<div class="affiliate-hero-box" style="margin-top:14px;">
-           <div class="aff-title">🎁 افتح الـ 100 حالة مجاناً + اكسب شهرين PRO مجاناً!</div>
-           <div class="aff-desc">سجّل حسابك المجاني في 10 ثوانٍ لحفظ تقدمك وترتيب الطوارئ على روتيشن امتيازك والحصول على رابط دعوتك الخاص.</div>
-           <button type="button" class="btn-submit-reg" style="width:100%;" id="btn-post-reg">👨‍⚕️ تسجيل طبيب امتياز مجاناً</button>
+           <div class="aff-title">🔒 انتهت المعاينة التجريبية — سجّل الآن لفتح الـ 99 حالة المتبقية!</div>
+           <div class="aff-desc">احصل على <b>14 يوماً مجاناً</b> فور التسجيل، ومدّد اشتراكك <b>شهرين إضافيين مجاناً</b> بدعوة 3 من زملائك النشطين في الامتياز!</div>
+           <button type="button" class="btn-submit-reg" style="width:100%;" id="btn-post-reg">👨‍⚕️ تسجيل حساب طبيب جديد (Sign Up)</button>
          </div>`
       : '';
 
@@ -668,42 +741,58 @@
         <ul class="post-list red-list">${redFlagsHtml}</ul>
 
         <div class="post-footer-btns">
-          <button type="button" class="btn-primary-action" id="btn-go-next">⬅️ التالية: ${escapeHtml(nextCaseTitle)}</button>
+          <button type="button" class="btn-primary-action" id="btn-go-next">${!currentUser ? '🔒 سجّل لفتح التالية' : '⬅️ التالية: ' + escapeHtml(nextCaseTitle)}</button>
           <button type="button" class="btn-secondary-action" id="btn-go-finder">🔎 كل الـ 100 حالة</button>
         </div>
       </div>
     `;
 
     const btnPostReg = document.getElementById('btn-post-reg');
-    if (btnPostReg) btnPostReg.addEventListener('click', () => openAccountModal(false));
+    if (btnPostReg) btnPostReg.addEventListener('click', () => openAccountModal('signup'));
 
-    document.getElementById('btn-go-next').addEventListener('click', () => attemptSelectCase(nextIdx));
+    document.getElementById('btn-go-next').addEventListener('click', () => attemptSelectCase(nextIdx, false));
     document.getElementById('btn-go-finder').addEventListener('click', openFinderModal);
   }
 
   /* ==========================================================================
-     INTERN REGISTRATION & ANTI-FRAUD AFFILIATE HUB
+     SIGN UP, SIGN IN & ANTI-FRAUD AFFILIATE DASHBOARD
      ========================================================================== */
-  async function openAccountModal(fromGate = false) {
+  function switchAuthTab(mode) {
+    authTabMode = mode;
+    document.getElementById('reg-error-msg').textContent = '';
+    document.getElementById('login-error-msg').textContent = '';
+
+    if (mode === 'signin') {
+      elTabBtnSignin.classList.add('active');
+      elTabBtnSignup.classList.remove('active');
+      elRegForm.style.display = 'none';
+      elLoginForm.style.display = 'flex';
+    } else {
+      elTabBtnSignup.classList.add('active');
+      elTabBtnSignin.classList.remove('active');
+      elRegForm.style.display = 'flex';
+      elLoginForm.style.display = 'none';
+    }
+  }
+
+  async function openAccountModal(targetMode = 'signup', customHeading = null) {
     elAccountModal.classList.add('open');
     const titleEl = document.getElementById('acc-modal-title');
     const subEl = document.getElementById('acc-modal-sub');
 
     if (!currentUser) {
-      elRegForm.style.display = 'flex';
+      elAuthTabsWrap.style.display = 'grid';
       elDashboardView.style.display = 'none';
-      if (fromGate) {
-        titleEl.textContent = '🔓 افتح الـ 100 حالة مجاناً الآن!';
-        subEl.textContent = 'سجّل في 10 ثوانٍ مجاناً بدون أي رسوم لفتح كل حالات الطوارئ والأفلييت';
-      } else {
-        titleEl.textContent = '👨‍⚕️ تسجيل طبيب الامتياز المجاني';
-        subEl.textContent = 'مجاناً بالكامل لأطباء الامتياز في الشهور التأسيسية';
-      }
+      switchAuthTab(targetMode === 'signin' ? 'signin' : 'signup');
+      titleEl.textContent = customHeading || '👨‍⚕️ بوابة التسجيل ودخول الأطباء';
+      subEl.textContent = 'سجّل حسابك الرسمي لفتح الـ 100 حالة طوارئ والروشتات ومكافآت الأفلييت';
     } else {
+      elAuthTabsWrap.style.display = 'none';
       elRegForm.style.display = 'none';
+      elLoginForm.style.display = 'none';
       elDashboardView.style.display = 'block';
-      titleEl.textContent = `👨‍⚕️ حساب ${currentUser.full_name}`;
-      subEl.textContent = 'لوحة التقدم ونظام دعوة الزملاء (Affiliate Rewards)';
+      titleEl.textContent = customHeading || `👨‍⚕️ حساب ${currentUser.full_name}`;
+      subEl.textContent = `صلاحية الاشتراك النشط حتى: ${currentUser.subscription_expires_at || ''} (${currentUser.days_remaining || 0} يوم متبقٍ)`;
       await renderInternAffiliateDashboard();
     }
     fetchPlatformStats();
@@ -713,7 +802,7 @@
     elAccountModal.classList.remove('open');
   }
 
-  async function handleRegistrationSubmit(e) {
+  async function handleSignUpSubmit(e) {
     e.preventDefault();
     const errEl = document.getElementById('reg-error-msg');
     const submitBtn = document.getElementById('btn-submit-reg');
@@ -722,49 +811,87 @@
     const fullName = document.getElementById('reg-name').value.trim();
     const phone = document.getElementById('reg-phone').value.trim();
     const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
     const specialty = document.getElementById('reg-specialty').value;
     const refCode = document.getElementById('reg-ref-code').value.trim();
 
     submitBtn.disabled = true;
-    submitBtn.textContent = '⏳ جاري تفعيل الحساب...';
+    submitBtn.textContent = '⏳ جاري إنشاء حسابك وتفعيل الـ 14 يوماً...';
 
     try {
-      const res = await callSupabaseRpc('register_or_login_intern', {
+      const res = await callSupabaseRpc('signup_intern', {
         p_full_name: fullName,
         p_email: email,
         p_phone: phone,
+        p_password: password,
         p_specialty: specialty,
         p_referred_by: refCode || null,
         p_device_fp: ensureDeviceFingerprint()
       });
 
       if (!res || !res.ok) {
-        errEl.textContent = (res && res.error) || 'تعذر التسجيل، يرجى التأكد من الإيميل ورقم الموبايل.';
+        errEl.textContent = (res && res.error) || 'تعذر إنشاء الحساب، تأكد من البيانات.';
         submitBtn.disabled = false;
-        submitBtn.textContent = '🚀 تفعيل الحساب المجاني وفتح الـ 100 حالة';
+        submitBtn.textContent = '🚀 إنشاء الحساب وفتح الـ 100 حالة الآن';
         return;
       }
 
       currentUser = res.user;
       localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(currentUser));
 
-      // Credit free trial case if already finished
-      if (localStorage.getItem(STORAGE_KEYS.FREE_TRIAL_DONE) === '1' && cases[currentCaseIdx]) {
-        await recordCompletionToSupabase(cases[currentCaseIdx].id, 30);
+      if (localStorage.getItem(STORAGE_KEYS.DEMO_CASE_FINISHED) === '1' && cases[0]) {
+        await recordCompletionToSupabase(cases[0].id, 30);
       }
 
       syncHeaderWithUser();
-      await openAccountModal(false);
+      await openAccountModal('dashboard');
     } catch (err) {
-      errEl.textContent = 'حدث خطأ في الاتصال، يرجى المحاولة مرة أخرى.';
+      errEl.textContent = 'حدث خطأ في الاتصال بالسيرفر، حاول مرة أخرى.';
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = '🚀 تفعيل الحساب المجاني وفتح الـ 100 حالة';
+      submitBtn.textContent = '🚀 إنشاء الحساب وفتح الـ 100 حالة الآن';
+    }
+  }
+
+  async function handleSignInSubmit(e) {
+    e.preventDefault();
+    const errEl = document.getElementById('login-error-msg');
+    const submitBtn = document.getElementById('btn-submit-login');
+    errEl.textContent = '';
+
+    const identifier = document.getElementById('login-identifier').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ جاري التحقق من الحساب...';
+
+    try {
+      const res = await callSupabaseRpc('signin_intern', {
+        p_identifier: identifier,
+        p_password: password
+      });
+
+      if (!res || !res.ok) {
+        errEl.textContent = (res && res.error) || 'بيانات الدخول غير صحيحة.';
+        submitBtn.disabled = false;
+        submitBtn.textContent = '🔑 دخول إلى حسابي';
+        return;
+      }
+
+      currentUser = res.user;
+      localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(currentUser));
+      syncHeaderWithUser();
+      await openAccountModal('dashboard');
+    } catch (err) {
+      errEl.textContent = 'حدث خطأ في الاتصال بالسيرفر، حاول مرة أخرى.';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '🔑 دخول إلى حسابي';
     }
   }
 
   async function renderInternAffiliateDashboard() {
-    elDashboardView.innerHTML = `<div style="text-align:center; padding:20px; font-weight:700;">🔄 جاري تحديث بيانات الدعوات والمكافآت...</div>`;
+    elDashboardView.innerHTML = `<div style="text-align:center; padding:20px; font-weight:700;">🔄 جاري مزامنة الاشتراك والدعوات من السيرفر...</div>`;
 
     try {
       const data = await callSupabaseRpc('get_intern_dashboard', { p_user_id: currentUser.id });
@@ -783,55 +910,73 @@
       const progressPct = Math.round((progressInCurrentCycle / 3) * 100);
 
       const shareUrl = `${window.location.origin}/?ref=${encodeURIComponent(u.referral_code)}`;
-      const waText = `يا دكتور! لقيت تطبيق عبقري عليه 100 حالة طوارئ واستقبال بالروشتات والجرعات العملية على طريقة امتيازولوجي مجاناً لأطباء الامتياز 🩺🔥\nسجّل من الرابط ده وكمل 3 حالات عشان يتفعل حسابنا المجاني إحنا الاتنين:\n${shareUrl}`;
+      const waText = `يا دكتور! سجلت على منصة OSCE Clinical Steps وعليها 100 حالة طوارئ واستقبال بالروشتات والجرعات العملية على طريقة امتيازولوجي 🩺🔥\nسجّل من الرابط ده وكمل 3 حالات عشان يتفعل اشتراكنا المجاني إحنا الاتنين:\n${shareUrl}`;
 
       const myQualBadge = u.is_active_qualified
-        ? `<span class="status-pill-ok">✅ حسابك نشط ومؤهل (${u.completed_cases_count} حالات مكتملة)</span>`
-        : `<span class="status-pill-wait">⏳ أكمل ${Math.max(3 - (u.completed_cases_count || 0), 1)} حالات لتنشيط حسابك بالكامل (${u.completed_cases_count || 0}/3)</span>`;
+        ? `<span class="status-pill-ok">✅ طبيب نشط مؤهل (أتممت ${u.completed_cases_count} حالات)</span>`
+        : `<span class="status-pill-wait">⏳ أكمل ${Math.max(3 - (u.completed_cases_count || 0), 1)} حالات مختلفة لتنشيط عضويتك (${u.completed_cases_count || 0}/3)</span>`;
+
+      const subBoxStyle =
+        u.is_subscription_active === false
+          ? 'background:#fef2f2; border:1.5px solid #f87171; color:#991b1b;'
+          : 'background:#ecfdf5; border:1.5px solid #6ee7b7; color:#065f46;';
 
       const inviteesHtml =
         invitees.length === 0
-          ? `<div style="font-size:0.8rem; color:#64748b; text-align:center; padding:12px;">لم يسجل أحد برابطك بعد — شارك الرابط مع جروب دفعة الامتياز على واتساب!</div>`
+          ? `<div style="font-size:0.8rem; color:#64748b; text-align:center; padding:12px;">لم يسجل أحد برابطك بعد — انسخ رابطك وشاركه على جروب واتساب دفعة الامتياز لتمديد اشتراكك مجاناً!</div>`
           : invitees
               .map((inv) => {
                 let badge = '';
                 if (inv.same_device_flag) {
-                  badge = `<span class="status-pill-wait">⚠️ نفس الجهاز (غير محتسب)</span>`;
+                  badge = `<span class="status-pill-wait">⚠️ نفس الجهاز (مرفوض لمنع الاحتيال)</span>`;
                 } else if (inv.is_qualified) {
                   badge = `<span class="status-pill-ok">✅ نشط ومحتسب (${inv.cases_done} حالات)</span>`;
                 } else {
-                  badge = `<span class="status-pill-wait">⏳ قيد التفعيل (${inv.cases_done}/3 حالات)</span>`;
+                  badge = `<span class="status-pill-wait">⏳ سجل وبانتظار إكمال 3 حالات (${inv.cases_done}/3)</span>`;
                 }
                 return `<div class="invitee-row"><span>👨‍⚕️ ${escapeHtml(inv.name)}</span>${badge}</div>`;
               })
               .join('');
 
+      const rotOptionsHtml = (window.INTERN_ROTATIONS || [])
+        .map(
+          (r) =>
+            `<option value="${r.id}" ${r.id === u.specialty_rotation ? 'selected' : ''}>${escapeHtml(r.label)}</option>`
+        )
+        .join('');
+
       elDashboardView.innerHTML = `
         <div class="profile-summary-card">
           <div>
-            <div style="font-weight:900; font-size:0.95rem;">${escapeHtml(u.full_name)}</div>
-            <div style="font-size:0.76rem; color:#64748b;">${escapeHtml(u.email)} • ${escapeHtml(u.phone)}</div>
+            <div style="font-weight:900; font-size:0.96rem;">${escapeHtml(u.full_name)}</div>
+            <div style="font-size:0.75rem; color:#64748b;">${escapeHtml(u.email)} • ${escapeHtml(u.phone)}</div>
             <div style="margin-top:6px;">${myQualBadge}</div>
           </div>
-          <div style="text-align:center; background:#ecfdf5; border:1px solid #6ee7b7; padding:8px 14px; border-radius:12px;">
-            <div style="font-size:1.2rem; font-weight:900; color:#047857;">${u.free_pro_months_earned || 0} شهر</div>
-            <div style="font-size:0.7rem; font-weight:800; color:#065f46;">رصيد PRO المجاني</div>
+          <div style="text-align:center; padding:8px 13px; border-radius:12px; ${subBoxStyle}">
+            <div style="font-size:1.15rem; font-weight:900;">${u.days_remaining || 0} يوم</div>
+            <div style="font-size:0.68rem; font-weight:800;">صلاحية الاشتراك النشط</div>
+            <div style="font-size:0.65rem; opacity:0.85;">ينتهي: ${escapeHtml(u.subscription_expires_at || '')}</div>
           </div>
         </div>
 
+        <div class="input-group" style="margin-bottom:14px;">
+          <label for="dash-rot-select">🏥 تغيير روتيشن الامتياز الحالي (يرتب الـ 100 حالة حسب قسمك):</label>
+          <select id="dash-rot-select">${rotOptionsHtml}</select>
+        </div>
+
         <div class="affiliate-hero-box">
-          <div class="aff-title">🎁 برنامج سفراء الامتياز: احصل على ${rewardPer3 === 2 ? 'شهرين مجاناً' : 'شهر مجاناً'} لكل 3 زملاء نشطين!</div>
+          <div class="aff-title">🎁 مدّد اشتراكك ${rewardPer3 === 2 ? 'شهرين (+60 يوماً) مجاناً' : 'شهراً (+30 يوماً) مجاناً'} لكل 3 أطباء نشطين!</div>
           <div class="aff-desc">
             ${
               rewardPer3 === 2
-                ? 'ادعُ 3 من زملائك في الامتياز؛ بمجرد تسجيلهم وإكمال كل زميل 3 حالات تدريبية حقيقية تحصل فوراً على <b>شهرين PRO مجاناً</b>، وكل زميل يدعو 3 آخرين يحصل على <b>شهر مجاناً</b>!'
-                : 'بصفتك مسجلاً بدعوة زميل، ادعُ 3 من أصدقائك النشطين (يكمل كل منهم 3 حالات حقيقية) لتحصل على <b>شهر PRO مجاناً</b> عن كل 3 زملاء!'
+                ? 'عندما يسجل 3 أطباء امتياز برابطك ويكمل كل منهم 3 حالات حقيقية، يضيف السيرفر لحسابك <b>+60 يوماً (شهرين كاملين مجاناً)</b> تلقائياً، وكل زميل تحته يحصل على <b>+30 يوماً مجاناً</b> عندما يفعل 3 أصدقاء!'
+                : 'بصفتك مسجلاً عبر دعوة زميل، عندما تدعو 3 أصدقاء نشطين يكمل كل منهم 3 حالات حقيقية، يضيف السيرفر لحسابك <b>+30 يوماً (شهر كامل مجاناً)</b> عن كل 3 أطباء!'
             }
           </div>
 
           <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:900; color:#92400e; margin-bottom:4px;">
-            <span>الأطباء النشطون المفعلون تحتك: ${qualifiedCnt}</span>
-            <span>باقي ${neededForNext} طبيب نشط للمكافأة القادمة!</span>
+            <span>الأطباء النشطون المفعلون تحتك: ${qualifiedCnt} (كسبت +${u.free_pro_months_earned || 0} شهر)</span>
+            <span>باقي ${neededForNext} للمكافأة القادمة!</span>
           </div>
           <div class="aff-progress-track">
             <div class="aff-progress-fill" style="width:${progressPct}%"></div>
@@ -843,21 +988,36 @@
           </div>
 
           <button type="button" class="btn-whatsapp-share" id="btn-wa-aff">
-            📲 مشاركة رابط دعوتك على واتساب مع دفعتك
+            📲 مشاركة رابط الإحالة على واتساب مع دفعتك
           </button>
         </div>
 
         <div>
-          <div style="font-size:0.84rem; font-weight:900; color:#0f172a;">👥 الزملاء المسجلون عبر كودك (${u.referral_code}):</div>
-          <p style="font-size:0.72rem; color:#64748b;">ملاحظة حماية الجودة: لا يُحتسب التسجيل الصوري أو من نفس الجهاز؛ يجب أن يُكمل الزميل 3 حالات مختلفة ليتحول إلى نشط.</p>
+          <div style="font-size:0.84rem; font-weight:900; color:#0f172a;">👥 الأطباء المسجلون بكودك (${u.referral_code}):</div>
+          <p style="font-size:0.72rem; color:#64748b;">نظام منع الاحتيال مفعل: يُستبعد التسجيل من نفس الجهاز أو الحسابات الصورية التي لم تكمل 3 حالات إكلينيكية مختلفة.</p>
           <div class="invitees-list">${inviteesHtml}</div>
         </div>
 
-        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
-          <button type="button" class="btn-secondary-action" style="padding:7px 12px; font-size:0.76rem;" id="btn-switch-rotation">🔄 تغيير الروتيشن الحالي</button>
-          <button type="button" style="background:none; border:none; color:#dc2626; font-family:'Cairo'; font-size:0.76rem; font-weight:800; cursor:pointer;" id="btn-logout-user">تسجيل خروج</button>
+        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+          <button type="button" class="btn-primary-action" style="padding:8px 14px; font-size:0.8rem;" id="btn-back-to-cases">🩺 العودة للتدريب والـ 100 حالة</button>
+          <button type="button" style="background:none; border:none; color:#dc2626; font-family:'Cairo'; font-size:0.78rem; font-weight:800; cursor:pointer;" id="btn-logout-user">تسجيل الخروج (Sign Out)</button>
         </div>
       `;
+
+      document.getElementById('dash-rot-select').addEventListener('change', async (ev) => {
+        const newRot = ev.target.value;
+        try {
+          const res = await callSupabaseRpc('update_intern_specialty', {
+            p_user_id: currentUser.id,
+            p_specialty: newRot
+          });
+          if (res && res.ok && res.user) {
+            currentUser = res.user;
+            localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(currentUser));
+            syncHeaderWithUser();
+          }
+        } catch (e) {}
+      });
 
       document.getElementById('btn-copy-aff').addEventListener('click', (ev) => {
         navigator.clipboard.writeText(shareUrl);
@@ -869,20 +1029,14 @@
         window.open(`https://wa.me/?text=${encodeURIComponent(waText)}`, '_blank');
       });
 
-      document.getElementById('btn-switch-rotation').addEventListener('click', () => {
-        elRegForm.style.display = 'flex';
-        elDashboardView.style.display = 'none';
-        document.getElementById('reg-name').value = u.full_name || '';
-        document.getElementById('reg-email').value = u.email || '';
-        document.getElementById('reg-phone').value = u.phone || '';
-        document.getElementById('reg-specialty').value = u.specialty_rotation || 'internal';
-      });
+      document.getElementById('btn-back-to-cases').addEventListener('click', closeAccountModal);
 
       document.getElementById('btn-logout-user').addEventListener('click', () => {
         localStorage.removeItem(STORAGE_KEYS.USER_PROFILE);
         currentUser = null;
         syncHeaderWithUser();
-        openAccountModal(false);
+        startCase(0, false);
+        openAccountModal('signin');
       });
     } catch (e) {
       elDashboardView.innerHTML = `<div style="color:#dc2626; padding:14px;">تعذر جلب البيانات حالياً، تأكد من الاتصال بالإنترنت.</div>`;
@@ -893,6 +1047,27 @@
      GLOBAL EVENT BINDINGS
      ========================================================================== */
   function bindGlobalEvents() {
+    // Prominent Header Sign Up / Sign In Buttons
+    const btnHeaderSignup = document.getElementById('btn-header-signup');
+    const btnHeaderSignin = document.getElementById('btn-header-signin');
+    if (btnHeaderSignup) btnHeaderSignup.addEventListener('click', () => openAccountModal('signup'));
+    if (btnHeaderSignin) btnHeaderSignin.addEventListener('click', () => openAccountModal('signin'));
+
+    // Modal Auth Switcher Tabs
+    elTabBtnSignup.addEventListener('click', () => switchAuthTab('signup'));
+    elTabBtnSignin.addEventListener('click', () => switchAuthTab('signin'));
+
+    // Logged-in Header Account Button
+    document.getElementById('btn-open-account').addEventListener('click', () => openAccountModal('dashboard'));
+    document.getElementById('btn-close-account').addEventListener('click', closeAccountModal);
+    elAccountModal.addEventListener('click', (e) => {
+      if (e.target === elAccountModal) closeAccountModal();
+    });
+
+    // Forms
+    elRegForm.addEventListener('submit', handleSignUpSubmit);
+    elLoginForm.addEventListener('submit', handleSignInSubmit);
+
     // Finder Modal
     document.getElementById('btn-open-finder').addEventListener('click', openFinderModal);
     document.getElementById('btn-close-finder').addEventListener('click', closeFinderModal);
@@ -933,15 +1108,6 @@
     elQuickRxModal.addEventListener('click', (e) => {
       if (e.target === elQuickRxModal) elQuickRxModal.classList.remove('open');
     });
-
-    // Account & Affiliate Modal
-    document.getElementById('btn-open-account').addEventListener('click', () => openAccountModal(false));
-    document.getElementById('btn-close-account').addEventListener('click', closeAccountModal);
-    elAccountModal.addEventListener('click', (e) => {
-      if (e.target === elAccountModal) closeAccountModal();
-    });
-
-    elRegForm.addEventListener('submit', handleRegistrationSubmit);
   }
 
   function escapeHtml(str) {
