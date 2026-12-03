@@ -113,13 +113,32 @@
   function ensureDeviceFingerprint() {
     let fp = localStorage.getItem(STORAGE_KEYS.DEVICE_FP);
     if (!fp) {
-      const navSig = [navigator.userAgent, screen.width, screen.height, navigator.language].join('|');
+      // Build composite hardware + canvas signature
+      let canvasHash = '';
+      try {
+        const cv = document.createElement('canvas');
+        const ctx = cv.getContext('2d');
+        ctx.textBaseline = 'top';
+        ctx.font = '14px Arial';
+        ctx.fillText('OSCE-Shield-FP', 2, 2);
+        canvasHash = cv.toDataURL().slice(-32);
+      } catch (e) {}
+
+      const hwSig = [
+        navigator.userAgent,
+        screen.width + 'x' + screen.height,
+        screen.colorDepth,
+        navigator.hardwareConcurrency || 4,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+        canvasHash
+      ].join('|');
+
       let hash = 0;
-      for (let i = 0; i < navSig.length; i++) {
-        hash = (hash << 5) - hash + navSig.charCodeAt(i);
+      for (let i = 0; i < hwSig.length; i++) {
+        hash = (hash << 5) - hash + hwSig.charCodeAt(i);
         hash |= 0;
       }
-      fp = 'DFP-' + Math.abs(hash).toString(36) + '-' + Math.random().toString(36).substring(2, 8);
+      fp = 'HW-' + Math.abs(hash).toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 9).toUpperCase();
       localStorage.setItem(STORAGE_KEYS.DEVICE_FP, fp);
     }
     return fp;
@@ -174,15 +193,21 @@
   async function refreshServerSession() {
     if (!currentUser || !currentUser.id) return;
     try {
-      const data = await callSupabaseRpc('get_intern_dashboard', { p_user_id: currentUser.id });
+      const data = await callSupabaseRpc('get_intern_dashboard', {
+        p_user_id: currentUser.id,
+        p_session_token: currentUser.session_token || null,
+        p_device_fp: ensureDeviceFingerprint()
+      });
       if (data && data.ok && data.user) {
         currentUser = data.user;
         localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(currentUser));
         syncHeaderWithUser();
-      } else {
+      } else if (data && data.session_invalid) {
         localStorage.removeItem(STORAGE_KEYS.USER_PROFILE);
         currentUser = null;
         syncHeaderWithUser();
+        startCase(0, false);
+        openAccountModal('signin', '🛡️ تم تسجيل الخروج تلقائياً لحماية الحساب من الاستخدام على أكثر من جهاز!');
       }
     } catch (e) {}
   }
@@ -671,13 +696,20 @@
       const res = await callSupabaseRpc('record_completed_case', {
         p_user_id: currentUser.id,
         p_case_id: caseId,
-        p_points_earned: pts
+        p_points_earned: pts,
+        p_session_token: currentUser.session_token || null,
+        p_device_fp: ensureDeviceFingerprint()
       });
       if (res && res.ok && res.user) {
         currentUser = res.user;
         localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(currentUser));
         syncHeaderWithUser();
         fetchPlatformStats();
+      } else if (res && res.session_invalid) {
+        localStorage.removeItem(STORAGE_KEYS.USER_PROFILE);
+        currentUser = null;
+        syncHeaderWithUser();
+        openAccountModal('signin', '🛡️ الجلسة غير صالحة أو فُتح الحساب على جهاز آخر!');
       }
     } catch (e) {}
   }
@@ -868,8 +900,14 @@
     try {
       const res = await callSupabaseRpc('signin_intern', {
         p_identifier: identifier,
-        p_password: password
+        p_password: password,
+        p_device_fp: ensureDeviceFingerprint(),
+        p_transfer_device: window.__osceTransferRequested === true
       });
+      window.__osceTransferRequested = false;
+
+      const transferBox = document.getElementById('device-transfer-box');
+      if (transferBox) transferBox.style.display = res && res.device_locked && res.can_transfer ? 'block' : 'none';
 
       if (!res || !res.ok) {
         errEl.textContent = (res && res.error) || 'بيانات الدخول غير صحيحة.';
@@ -894,7 +932,18 @@
     elDashboardView.innerHTML = `<div style="text-align:center; padding:20px; font-weight:700;">🔄 جاري مزامنة الاشتراك والدعوات من السيرفر...</div>`;
 
     try {
-      const data = await callSupabaseRpc('get_intern_dashboard', { p_user_id: currentUser.id });
+      const data = await callSupabaseRpc('get_intern_dashboard', {
+        p_user_id: currentUser.id,
+        p_session_token: currentUser.session_token || null,
+        p_device_fp: ensureDeviceFingerprint()
+      });
+      if (data && data.session_invalid) {
+        localStorage.removeItem(STORAGE_KEYS.USER_PROFILE);
+        currentUser = null;
+        syncHeaderWithUser();
+        openAccountModal('signin', '🛡️ تم إغلاق الجلسة: الحساب مفتوح على جهاز آخر.');
+        return;
+      }
       if (data && data.ok && data.user) {
         currentUser = data.user;
         localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(currentUser));
@@ -1067,6 +1116,14 @@
     // Forms
     elRegForm.addEventListener('submit', handleSignUpSubmit);
     elLoginForm.addEventListener('submit', handleSignInSubmit);
+    const btnTransfer = document.getElementById('btn-confirm-transfer');
+    if (btnTransfer) {
+      btnTransfer.addEventListener('click', () => {
+        if (!confirm('سيتم نقل الحساب لهذا الهاتف وإغلاقه نهائياً على الهاتف القديم، ولن تستطيع النقل مرة أخرى قبل 90 يوماً. متأكد؟')) return;
+        window.__osceTransferRequested = true;
+        elLoginForm.requestSubmit();
+      });
+    }
 
     // Finder Modal
     document.getElementById('btn-open-finder').addEventListener('click', openFinderModal);
