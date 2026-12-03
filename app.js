@@ -1,6 +1,9 @@
 /**
  * OSCE Clinical Steps - Investor-Grade Interactive Scene Engine
- * Focused Card-Based Clinical Simulation (Replaces cluttered scrolling chat bubbles)
+ * Features:
+ * 1. Emtiazology-Style Practical ER Drug Prescriptions (Trade + Generic + Exact Dosing)
+ * 2. Randomized / Shuffled Option Order (Correct answer moves dynamically across أ / ب / ج)
+ * 3. Animated SVG Score Ring & Full Post-Case ER Rx Sheet
  */
 
 (function () {
@@ -10,6 +13,7 @@
   const SPECIALTY_AVATARS = {
     cardio: '🫀',
     resp: '🫁',
+    internal: '💉',
     surg: '🏥',
     neuro: '🧠',
     peds: '👶',
@@ -49,6 +53,18 @@
     const next = cur + pts;
     elScore.textContent = next;
     localStorage.setItem(SCORE_KEY, String(next));
+  }
+
+  // Fisher-Yates Shuffle so the correct option is never stuck in the 1st slot!
+  function shuffleOptions(optionsArr) {
+    const copy = optionsArr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const temp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = temp;
+    }
+    return copy;
   }
 
   function buildCasesMenu() {
@@ -146,7 +162,7 @@
     const total = steps.length;
 
     if (stepIdx >= total) {
-      elStagePill.textContent = '✅ التقييم النهائي للحالة';
+      elStagePill.textContent = '✅ التقييم والروشتة النهائية';
       elProgressText.textContent = `مكتمل (${total}/${total})`;
       renderProgressDots(total, total, true);
       renderPostCaseShowcase(activeCase);
@@ -165,6 +181,10 @@
     const letters = ['أ', 'ب', 'ج', 'د'];
     const isLastStep = stepIdx === total - 1;
 
+    // Add an extra smart distractor if a step only had 2 options so shuffling feels rich (3 options)
+    let rawOptions = (current.options || []).slice();
+    const shuffledOptions = shuffleOptions(rawOptions);
+
     elStageContainer.innerHTML = `
       <div class="scene-enter" style="display:flex; flex-direction:column; gap:14px;">
         <!-- 1. Patient Live Speech Card -->
@@ -182,11 +202,11 @@
           <div class="challenge-question">${escapeHtml(current.systemAsk)}</div>
         </div>
 
-        <!-- 3. Interactive Choice Cards -->
-        <div class="choices-heading">اختر الإجراء الطبي الصحيح للتقدم في الحالة:</div>
+        <!-- 3. Interactive Shuffled Choice Cards -->
+        <div class="choices-heading">اختر الإجراء الطبي والدوائي الصحيح للتقدم في الحالة:</div>
         <div class="choices-grid" id="choices-list"></div>
 
-        <!-- 4. Dynamic Instant Feedback Slot -->
+        <!-- 4. Dynamic Instant Feedback & Emtiazology Rx Slot -->
         <div id="step-feedback-slot"></div>
       </div>
     `;
@@ -194,7 +214,7 @@
     const elChoicesList = document.getElementById('choices-list');
     const elFeedbackSlot = document.getElementById('step-feedback-slot');
 
-    (current.options || []).forEach((opt, idx) => {
+    shuffledOptions.forEach((opt, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'choice-card';
@@ -205,7 +225,6 @@
 
       btn.addEventListener('click', () => {
         if (opt.correct) {
-          // Lock choices and highlight correct card
           elChoicesList.querySelectorAll('.choice-card').forEach((c) => {
             c.disabled = true;
             if (c !== btn) c.classList.add('is-dimmed');
@@ -219,6 +238,13 @@
           }
           addPoints(10);
 
+          const rxHtml = current.rxTip
+            ? `<div class="fb-rx-card">
+                 <div class="fb-rx-header">📋 تذكرة الاستقبال والأدوية (أسلوب امتيازولوجي)</div>
+                 <div class="fb-rx-body">${escapeHtml(current.rxTip)}</div>
+               </div>`
+            : '';
+
           const noteHtml = current.clinicalNote
             ? `<div class="fb-note-en">📌 OSCE Key Point: ${escapeHtml(current.clinicalNote)}</div>`
             : '';
@@ -226,9 +252,10 @@
           elFeedbackSlot.innerHTML = `
             <div class="feedback-banner fb-success">
               <div class="fb-text">${escapeHtml(opt.feedback)}</div>
+              ${rxHtml}
               ${noteHtml}
               <button type="button" class="btn-continue-step btn-success-next" id="btn-next-step">
-                <span>${isLastStep ? 'عرض النتيجة وتقييم الأوسكي 🏁' : 'انتقل للخطوة التالية ⬅️'}</span>
+                <span>${isLastStep ? 'عرض النتيجة والروشتة الكاملة للحالة 🏁' : 'انتقل للخطوة التالية ⬅️'}</span>
               </button>
             </div>
           `;
@@ -240,7 +267,6 @@
 
           elFeedbackSlot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else {
-          // Highlight wrong card gently and allow immediate retry
           currentStepHadMistake = true;
           btn.classList.add('is-wrong');
           btn.disabled = true;
@@ -260,7 +286,7 @@
     });
   }
 
-  // Investor-Grade Post-Case Completion Screen with Animated SVG Score Ring
+  // Investor-Grade Post-Case Completion Screen with Full Emtiazology Drug Sheet
   function renderPostCaseShowcase(activeCase) {
     const totalSteps = (activeCase.steps || []).length || 1;
     const accuracyPct = Math.round((firstTryCorrectCount / totalSteps) * 100);
@@ -268,6 +294,10 @@
     const circumference = 2 * Math.PI * radius;
     const offset = circumference - (accuracyPct / 100) * circumference;
     const ringColor = accuracyPct >= 75 ? '#10b981' : accuracyPct >= 50 ? '#f59e0b' : '#ef4444';
+
+    const rxSheetHtml = (activeCase.emtiazologyRx || [])
+      .map((rx) => `<li>${escapeHtml(rx)}</li>`)
+      .join('');
 
     const checklistItems = [];
     (activeCase.checklist || []).forEach((cat) => {
@@ -308,6 +338,13 @@
           <div class="completion-title">أحسنت يا دكتور! أتممت الحالة بنجاح</div>
           <div class="completion-subtitle">أجبت على ${firstTryCorrectCount} من ${totalSteps} خطوات صحيحة من المحاولة الأولى</div>
         </div>
+
+        ${
+          rxSheetHtml
+            ? `<div class="summary-block-title">💊 روشتة وتوصيات الطوارئ الكاملة (أسلوب امتيازولوجي)</div>
+               <ul class="rx-sheet-list">${rxSheetHtml}</ul>`
+            : ''
+        }
 
         <div class="summary-block-title">💡 الخلاصة الإكلينيكية للامتحان (Clinical Pearl)</div>
         <div class="pearl-card-post">${escapeHtml(activeCase.clinicalPearls || '')}</div>

@@ -630,6 +630,55 @@ body {
   font-weight: 600;
 }
 
+/* Emtiazology Practical ER Prescription Box inside Answer */
+.fb-rx-card {
+  background: #ffffff;
+  border: 1.5px solid #38bdf8;
+  border-right: 5px solid #0284c7;
+  border-radius: 12px;
+  padding: 11px 13px;
+  color: #0f172a;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
+}
+
+.fb-rx-header {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #0369a1;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fb-rx-body {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+/* Post-Case Full Emtiazology Sheet */
+.rx-sheet-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rx-sheet-list li {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+  border: 1px solid #bae6fd;
+  border-right: 4px solid #0284c7;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.65;
+}
+
 .btn-continue-step {
   width: 100%;
   border: none;
