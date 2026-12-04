@@ -959,7 +959,7 @@
       const progressPct = Math.round((progressInCurrentCycle / 3) * 100);
 
       const shareUrl = `${window.location.origin}/?ref=${encodeURIComponent(u.referral_code)}`;
-      const waText = `يا دكتور! سجلت على منصة OSCE Clinical Steps وعليها 100 حالة طوارئ واستقبال بالروشتات والجرعات العملية على طريقة امتيازولوجي 🩺🔥\nسجّل من الرابط ده وكمل 3 حالات عشان يتفعل اشتراكنا المجاني إحنا الاتنين:\n${shareUrl}`;
+      const waText = `يا دكتور! سجلت على تطبيق Emtiazy (امتيازي) وعليه 100 حالة طوارئ واستقبال بالروشتات والجرعات العملية على طريقة امتيازولوجي 🩺🔥\nسجّل من الرابط ده وكمل 3 حالات عشان يتفعل اشتراكنا المجاني إحنا الاتنين:\n${shareUrl}`;
 
       const myQualBadge = u.is_active_qualified
         ? `<span class="status-pill-ok">✅ طبيب نشط مؤهل (أتممت ${u.completed_cases_count} حالات)</span>`
@@ -1169,10 +1169,12 @@
     // Contact Us & Feature Suggestion Modal
     const elContactModal = document.getElementById('contact-modal');
     const elContactForm = document.getElementById('contact-feedback-form');
+    const elFbGuestFields = document.getElementById('fb-guest-fields');
     document.getElementById('btn-open-contact').addEventListener('click', () => {
       if (currentUser) {
-        document.getElementById('fb-name').value = currentUser.full_name || '';
-        document.getElementById('fb-contact').value = currentUser.phone || currentUser.email || '';
+        if (elFbGuestFields) elFbGuestFields.style.display = 'none';
+      } else {
+        if (elFbGuestFields) elFbGuestFields.style.display = 'grid';
       }
       document.getElementById('fb-status-msg').textContent = '';
       elContactModal.classList.add('open');
@@ -1191,10 +1193,17 @@
       btn.textContent = '⏳ جاري الإرسال...';
       statusEl.textContent = '';
       try {
+        const docName = currentUser
+          ? currentUser.full_name
+          : document.getElementById('fb-name').value.trim();
+        const docContact = currentUser
+          ? `${currentUser.phone || ''} | ${currentUser.email || ''}`
+          : document.getElementById('fb-contact').value.trim();
+
         const res = await callSupabaseRpc('submit_intern_feedback', {
           p_user_id: currentUser ? currentUser.id : null,
-          p_doctor_name: document.getElementById('fb-name').value.trim(),
-          p_contact_info: document.getElementById('fb-contact').value.trim(),
+          p_doctor_name: docName,
+          p_contact_info: docContact,
           p_category: document.getElementById('fb-category').value,
           p_message: document.getElementById('fb-message').value.trim()
         });
