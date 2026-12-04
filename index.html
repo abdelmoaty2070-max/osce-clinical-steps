@@ -88,6 +88,14 @@
 
     <!-- Main Interactive Clinical Stage -->
     <main class="clinical-stage" id="cln-stage-container"></main>
+
+    <!-- Clean Footer Contact / Feature Request Bar -->
+    <footer class="app-footer-bar">
+      <button type="button" class="btn-footer-contact" id="btn-open-contact">
+        <span>💬</span>
+        <span>تواصل معنا: ماذا تريد منا أكثر كي نضيفه للتطبيق؟</span>
+      </button>
+    </footer>
   </div>
 
   <!-- MODAL 1: 3-Second Smart ER Case Finder (100 Cases Organized Cleanly) -->
@@ -234,6 +242,50 @@
 
         <!-- Live Platform Traction Strip -->
         <div class="investor-stats-strip" id="platform-stats-strip"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Contact Us & Feature Suggestions -->
+  <div class="modal-overlay" id="contact-modal" aria-hidden="true">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title">💬 تواصل معنا واقترح ميزة</h2>
+          <p class="sheet-sub">رأيك كطبيب امتياز يهمنا — ماذا تريد منا أكثر كي نضيفه للتطبيق؟</p>
+        </div>
+        <button type="button" class="btn-close-sheet" id="btn-close-contact">✕</button>
+      </div>
+      <div class="sheet-body">
+        <form id="contact-feedback-form" class="reg-form-box">
+          <div class="input-group">
+            <label for="fb-category">نوع الرسالة</label>
+            <select id="fb-category">
+              <option value="suggestion">💡 اقتراح ميزة جديدة للتطبيق</option>
+              <option value="new_case">🩺 طلب إضافة حالة طبية معينة</option>
+              <option value="medical_note">📋 ملاحظة طبية أو دوائية</option>
+              <option value="support">🛠️ تواصل مع الإدارة / الدعم</option>
+            </select>
+          </div>
+          <div class="input-row-2">
+            <div class="input-group">
+              <label for="fb-name">اسمك (اختياري)</label>
+              <input type="text" id="fb-name" placeholder="د. ..." />
+            </div>
+            <div class="input-group">
+              <label for="fb-contact">رقم واتساب أو إيميل للرد (اختياري)</label>
+              <input type="text" id="fb-contact" dir="ltr" placeholder="010... أو email" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="fb-message">ماذا تريد منا أكثر كي نضيفه للتطبيق؟ *</label>
+            <textarea id="fb-message" rows="4" required placeholder="اكتب اقتراحك، الحالة التي تحتاجها في شيفتك، أو أي ميزة تسهل عملك..." style="padding:10px 12px; border-radius:11px; border:1.5px solid #cbd5e1; font-family:'Cairo',sans-serif; font-size:0.88rem; font-weight:600; resize:vertical;"></textarea>
+          </div>
+          <div id="fb-status-msg" style="font-size:0.82rem; font-weight:800;"></div>
+          <button type="submit" class="btn-submit-reg" id="btn-submit-feedback">
+            📩 إرسال الاقتراح لإدارة التطبيق
+          </button>
+        </form>
       </div>
     </div>
   </div>

@@ -1165,6 +1165,56 @@
     elQuickRxModal.addEventListener('click', (e) => {
       if (e.target === elQuickRxModal) elQuickRxModal.classList.remove('open');
     });
+
+    // Contact Us & Feature Suggestion Modal
+    const elContactModal = document.getElementById('contact-modal');
+    const elContactForm = document.getElementById('contact-feedback-form');
+    document.getElementById('btn-open-contact').addEventListener('click', () => {
+      if (currentUser) {
+        document.getElementById('fb-name').value = currentUser.full_name || '';
+        document.getElementById('fb-contact').value = currentUser.phone || currentUser.email || '';
+      }
+      document.getElementById('fb-status-msg').textContent = '';
+      elContactModal.classList.add('open');
+    });
+    document.getElementById('btn-close-contact').addEventListener('click', () => {
+      elContactModal.classList.remove('open');
+    });
+    elContactModal.addEventListener('click', (e) => {
+      if (e.target === elContactModal) elContactModal.classList.remove('open');
+    });
+    elContactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('fb-status-msg');
+      const btn = document.getElementById('btn-submit-feedback');
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري الإرسال...';
+      statusEl.textContent = '';
+      try {
+        const res = await callSupabaseRpc('submit_intern_feedback', {
+          p_user_id: currentUser ? currentUser.id : null,
+          p_doctor_name: document.getElementById('fb-name').value.trim(),
+          p_contact_info: document.getElementById('fb-contact').value.trim(),
+          p_category: document.getElementById('fb-category').value,
+          p_message: document.getElementById('fb-message').value.trim()
+        });
+        if (res && res.ok) {
+          statusEl.style.color = '#059669';
+          statusEl.textContent = '✅ تم استلام رسالتك بنجاح! شكراً لمساهمتك في تطوير التطبيق.';
+          document.getElementById('fb-message').value = '';
+          setTimeout(() => elContactModal.classList.remove('open'), 1500);
+        } else {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = (res && res.error) || 'تعذر الإرسال، حاول مرة أخرى.';
+        }
+      } catch (err) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'حدث خطأ في الاتصال، حاول مرة أخرى.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📩 إرسال الاقتراح لإدارة التطبيق';
+      }
+    });
   }
 
   function escapeHtml(str) {
